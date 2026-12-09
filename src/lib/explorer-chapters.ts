@@ -6,8 +6,7 @@ type ExplorerChapterConfig = {
   number: string;
   label: string;
   serviceSlug: string;
-  modelSystem: SystemId | null;
-  modelNote?: string;
+  modelSystem: SystemId;
 };
 
 const chapterConfigs = [
@@ -44,18 +43,14 @@ const chapterConfigs = [
     number: "05",
     label: "Maintenance",
     serviceSlug: "building-maintenance",
-    modelSystem: null,
-    modelNote:
-      "The illustrative model does not contain a separate maintenance component; the viewer returns to the complete building overview.",
+    modelSystem: "building-maintenance",
   },
   {
     id: "refrigeration",
     number: "06",
     label: "Refrigeration",
     serviceSlug: "refrigeration",
-    modelSystem: null,
-    modelNote:
-      "Refrigeration equipment is not modeled separately; the viewer does not imply that the air-conditioning components shown represent refrigeration units.",
+    modelSystem: "refrigeration",
   },
 ] satisfies ExplorerChapterConfig[];
 
@@ -67,6 +62,7 @@ export const explorerChapters = chapterConfigs.map((chapter) => {
 
   return {
     ...chapter,
+    icon: service.icon,
     heading: service.short,
     description: service.description,
     capabilities: service.features,

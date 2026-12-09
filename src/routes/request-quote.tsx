@@ -55,8 +55,8 @@ function Quote() {
               No prices or commitments are generated here. This demonstration does not send a
               request or create a quotation.
             </div>
-            <a href="tel:+94711111111" className="text-link">
-              For a real enquiry: +94 71 111 1111
+            <a href="tel:+14164538380" className="text-link">
+              For a real enquiry:  +1 (416) 453-8380
             </a>
           </div>
           <EnquiryForm quote />

@@ -131,8 +131,8 @@ export function BookingWizard({ initialService }: { initialService: string }) {
         </p>
         <p>
           To make a real request, call{" "}
-          <a className="text-link" href="tel:+94711111111">
-            +94 71 111 1111
+          <a className="text-link" href="tel:+14164538380">
+            +1 (416) 453-8380
           </a>
           .
         </p>
@@ -185,8 +185,8 @@ export function BookingWizard({ initialService }: { initialService: string }) {
           <p>
             Need to speak to us directly?
             <br />
-            <a href="tel:+94711111111" className="text-link">
-              +94 71 111 1111
+            <a href="tel:+14164538380" className="text-link">
+              +1 (416) 453-8380
             </a>
           </p>
         </aside>

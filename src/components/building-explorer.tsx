@@ -1,17 +1,19 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  Component,
-  type ReactNode,
-} from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, Component, type ReactNode } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Eye, Focus, Layers, RotateCcw } from "lucide-react";
-import { buildingSystems, type SystemId } from "../lib/building-systems";
-import { explorerChapters } from "../lib/explorer-chapters";
+import {
+  ArrowUpRight,
+  Building2,
+  Check,
+  Eye,
+  Focus,
+  Layers,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import buildingCutaway from "../assets/building-cutaway.png";
+import type { FloorSelection, SystemId } from "../lib/building-systems";
+import { explorerChapters, type ExplorerChapter } from "../lib/explorer-chapters";
 
 const Scene = lazy(() => import("./building-scene"));
 
@@ -47,97 +49,238 @@ function webglAvailable() {
   }
 }
 
-const hotspotPositions: Record<SystemId, [number, number]> = {
-  "hvac-air-conditioning": [86, 72],
-  plumbing: [16, 46],
-  electrical: [52, 66],
-  ventilation: [52, 18],
-};
-
-function Schematic({
+function ServiceNavigation({
   selected,
   onSelect,
 }: {
-  selected: SystemId | null;
-  onSelect: (system: SystemId) => void;
+  selected: string | null;
+  onSelect: (chapter: ExplorerChapter) => void;
 }) {
   return (
-    <div
-      className="schematic"
-      data-testid="building-schematic"
-      data-selected-system={selected ?? ""}
-    >
-      <svg viewBox="0 0 400 260" role="img" aria-label="Illustrative building systems schematic">
-        <path d="M35 226h330M57 226V54l143-32 143 32v172M57 140h286" className="sch-arch" />
-        <path
-          d="M72 120h256M72 208h256M104 72v47M160 72v47M240 72v47M296 72v47"
-          className="sch-window"
-        />
-        <g
-          className={`schematic-route ${selected === "plumbing" ? "selected" : ""}`}
-          aria-label="Water supply and drainage routes"
-        >
-          <path d="M78 215V65M91 215V65M78 132h75M91 205h75" className="sch-plumbing" />
-        </g>
-        <g
-          className={`schematic-route ${selected === "electrical" ? "selected" : ""}`}
-          aria-label="Electrical distribution routes"
-        >
-          <path
-            d="M200 207V53M200 111h104M200 190h104M304 111v-28M304 190v-28"
-            className="sch-electrical"
-          />
-          <rect x="181" y="192" width="38" height="28" rx="2" className="sch-panel" />
-        </g>
-        <g
-          className={`schematic-route ${selected === "ventilation" ? "selected" : ""}`}
-          aria-label="Ventilation routes"
-        >
-          <path
-            d="M105 65h190M105 151h190M200 25v40M125 151v-20M275 151v-20"
-            className="sch-ventilation"
-          />
-        </g>
-        <g
-          className={`schematic-route ${selected === "hvac-air-conditioning" ? "selected" : ""}`}
-          aria-label="Air conditioning routes"
-        >
-          <path d="M351 210h-25v-82h-39M326 210V57h-31" className="sch-hvac" />
-          <rect x="340" y="192" width="34" height="25" rx="3" className="sch-hvac-fill" />
-        </g>
-      </svg>
-      {buildingSystems.map((system) => (
-        <button
-          key={system.id}
-          type="button"
-          style={{
-            left: `${hotspotPositions[system.id][0]}%`,
-            top: `${hotspotPositions[system.id][1]}%`,
+    <nav className="explorer-service-nav" aria-label="Explore building systems">
+      <p className="explorer-nav-label">Explore the systems</p>
+      <div className="explorer-service-list">
+        {explorerChapters.map((chapter) => {
+          const Icon = chapter.icon;
+          return (
+            <button
+              key={chapter.id}
+              type="button"
+              className={`explorer-service-option ${selected === chapter.id ? "active" : ""}`}
+              aria-pressed={selected === chapter.id}
+              onClick={() => onSelect(chapter)}
+            >
+              <span className="explorer-service-number">{chapter.number}</span>
+              <Icon size={16} aria-hidden="true" />
+              <span>{chapter.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+function SystemInformationPanel({ chapter }: { chapter: ExplorerChapter | null }) {
+  return (
+    <aside className="explorer-info-panel" aria-live="polite">
+      {chapter ? (
+        <>
+          <div className="explorer-info-kicker">
+            <span>{chapter.number}</span>
+            <span>{chapter.label}</span>
+          </div>
+          <h3>{chapter.heading}</h3>
+          <p className="explorer-info-description">{chapter.description}</p>
+          <p className="explorer-capability-label">Service capabilities</p>
+          <ul className="explorer-info-capabilities">
+            {chapter.capabilities.slice(0, 3).map((capability) => (
+              <li key={capability}>
+                <Check size={15} aria-hidden="true" />
+                <span>{capability}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/services/$slug"
+            params={{ slug: chapter.serviceSlug }}
+            className="explorer-details-link"
+          >
+            View service details <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </>
+      ) : (
+        <>
+          <div className="explorer-info-kicker">
+            <span>01 — 06</span>
+            <span>Connected expertise</span>
+          </div>
+          <h3>Every building works as one.</h3>
+          <p className="explorer-info-description">
+            Explore the systems that support comfort, safety and everyday performance in a space.
+            Select a service to see its place in the building.
+          </p>
+          <p className="explorer-capability-label">Six connected services</p>
+          <ul className="explorer-info-capabilities">
+            {explorerChapters.slice(0, 3).map((item) => (
+              <li key={item.id}>
+                <Check size={15} aria-hidden="true" />
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="explorer-illustration-note">
+        Illustrative architectural visualization, not a technical design.
+      </p>
+    </aside>
+  );
+}
+
+function ModelControls({
+  floor,
+  onFloorChange,
+  exploded,
+  onExplodedChange,
+  shell,
+  onShellChange,
+  isolate,
+  onIsolateChange,
+  hasSelection,
+  onZoom,
+  onReset,
+}: {
+  floor: FloorSelection;
+  onFloorChange: (floor: FloorSelection) => void;
+  exploded: boolean;
+  onExplodedChange: () => void;
+  shell: boolean;
+  onShellChange: () => void;
+  isolate: boolean;
+  onIsolateChange: () => void;
+  hasSelection: boolean;
+  onZoom: (direction: -1 | 1) => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className="explorer-controls">
+      <button type="button" className="explorer-control-button" onClick={onReset}>
+        <Building2 size={16} aria-hidden="true" />
+        Explore building
+      </button>
+      <label className="explorer-floor-control">
+        <span>Floor</span>
+        <select
+          aria-label="Select building floor"
+          value={floor}
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            if (
+              value === "all" ||
+              value === "ground" ||
+              value === "first" ||
+              value === "second" ||
+              value === "roof"
+            ) {
+              onFloorChange(value);
+            }
           }}
-          className={`scene-hotspot ${selected === system.id ? "selected" : ""}`}
-          aria-label={`Inspect ${system.label} system`}
-          aria-pressed={selected === system.id}
-          onClick={() => onSelect(system.id)}
         >
-          <span className={`system-dot system-${system.id}`} />
-          {system.number}
-          <span className="hotspot-name">{system.label}</span>
+          <option value="all">All floors</option>
+          <option value="ground">Ground floor</option>
+          <option value="first">Level 1</option>
+          <option value="second">Level 2</option>
+          <option value="roof">Roof</option>
+        </select>
+      </label>
+      <div className="explorer-control-group">
+        <button
+          type="button"
+          className="explorer-control-button"
+          aria-pressed={!shell}
+          onClick={onShellChange}
+          title={shell ? "Hide building glazing" : "Show building glazing"}
+        >
+          <Eye size={16} aria-hidden="true" />
+          Glazing
         </button>
-      ))}
+        <button
+          type="button"
+          className="explorer-control-button"
+          aria-pressed={exploded}
+          onClick={onExplodedChange}
+          title={exploded ? "Bring floors together" : "Separate building floors"}
+        >
+          <Layers size={16} aria-hidden="true" />
+          Separate floors
+        </button>
+        <button
+          type="button"
+          className="explorer-control-button"
+          aria-label="Zoom out"
+          title="Zoom out"
+          onClick={() => onZoom(-1)}
+        >
+          <ZoomOut size={17} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="explorer-control-button"
+          aria-label="Zoom in"
+          title="Zoom in"
+          onClick={() => onZoom(1)}
+        >
+          <ZoomIn size={17} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="explorer-control-button"
+          aria-pressed={isolate}
+          disabled={!hasSelection}
+          onClick={onIsolateChange}
+          title={hasSelection ? "Isolate selected system" : "Select a system to isolate it"}
+        >
+          <Focus size={16} aria-hidden="true" />
+          Isolate system
+        </button>
+        <button
+          type="button"
+          className="explorer-control-button explorer-reset-button"
+          onClick={onReset}
+        >
+          <RotateCcw size={16} aria-hidden="true" />
+          Reset camera
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BuildingFallback() {
+  return (
+    <div className="explorer-static-fallback" data-testid="building-static-fallback">
+      <img
+        src={buildingCutaway}
+        alt="Illustrative cutaway of a modern building with visible HVAC, plumbing and electrical systems"
+        loading="lazy"
+        width="1472"
+        height="960"
+      />
+      <span>Illustrative cutaway · Static view</span>
     </div>
   );
 }
 
 export function BuildingExplorer() {
-  const [activeChapterId, setActiveChapterId] = useState(explorerChapters[0]!.id);
-  const [previewChapterId, setPreviewChapterId] = useState<string | null>(null);
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const [canUse3d, setCanUse3d] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [isolate, setIsolate] = useState(false);
   const [shell, setShell] = useState(true);
+  const [floor, setFloor] = useState<FloorSelection>("all");
+  const [zoom, setZoom] = useState(0);
   const [reset, setReset] = useState(0);
-  const activeChapterRef = useRef(activeChapterId);
-  const explorerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 701px)");
@@ -147,98 +290,52 @@ export function BuildingExplorer() {
     return () => desktop.removeEventListener("change", updateSupport);
   }, []);
 
-  useEffect(() => {
-    const root = explorerRef.current;
-    if (!root) return;
-
-    const chapters = [...root.querySelectorAll<HTMLElement>(".explorer-chapter")];
-    if (!("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) =>
-              Math.abs(
-                a.boundingClientRect.top + a.boundingClientRect.height / 2 - window.innerHeight / 2,
-              ) -
-              Math.abs(
-                b.boundingClientRect.top + b.boundingClientRect.height / 2 - window.innerHeight / 2,
-              ),
-          );
-        const nextId = visible[0]?.target.getAttribute("data-chapter-id");
-        if (nextId && nextId !== activeChapterRef.current) {
-          activeChapterRef.current = nextId;
-          setActiveChapterId(nextId);
-        }
-      },
-      { rootMargin: "-30% 0px -30% 0px", threshold: 0 },
-    );
-
-    chapters.forEach((chapter) => observer.observe(chapter));
-    return () => observer.disconnect();
-  }, []);
-
-  const activeChapter =
-    explorerChapters.find((chapter) => chapter.id === activeChapterId) ?? explorerChapters[0]!;
-  const displayedChapter =
-    explorerChapters.find((chapter) => chapter.id === (previewChapterId ?? activeChapterId)) ??
-    activeChapter;
-  const selectedModelSystem = displayedChapter.modelSystem;
-  const selectedSystem = selectedModelSystem
-    ? (buildingSystems.find((system) => system.id === selectedModelSystem) ?? null)
-    : null;
-  const currentServiceId = selectedSystem?.id ?? "";
+  const selectedChapter =
+    explorerChapters.find((chapter) => chapter.id === selectedChapterId) ?? null;
+  const selectedModelSystem = selectedChapter?.modelSystem ?? "";
   const handleSceneError = useCallback((error: unknown) => {
     console.error("The building model failed to compile.", error);
     setCanUse3d(false);
   }, []);
 
-  const focusChapter = useCallback((chapterId: string) => {
-    const chapter = explorerChapters.find((item) => item.id === chapterId);
-    if (!chapter) return;
-    activeChapterRef.current = chapter.id;
-    setActiveChapterId(chapter.id);
-    setPreviewChapterId(null);
-    const target = document.getElementById(`explorer-chapter-${chapter.id}`);
-    target?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "center",
-    });
+  const selectChapter = useCallback((chapter: ExplorerChapter) => {
+    setSelectedChapterId(chapter.id);
+  }, []);
+  const selectModelSystem = useCallback((system: SystemId) => {
+    const chapter = explorerChapters.find((item) => item.modelSystem === system);
+    if (chapter) setSelectedChapterId(chapter.id);
+  }, []);
+  const restoreOverview = useCallback(() => {
+    setSelectedChapterId(null);
+    setFloor("all");
+    setIsolate(false);
+    setExploded(false);
+    setShell(true);
+    setZoom(0);
+    setReset((value) => value + 1);
   }, []);
 
-  const selectModelSystem = useCallback(
-    (system: SystemId) => {
-      const chapter = explorerChapters.find((item) => item.modelSystem === system);
-      if (chapter) focusChapter(chapter.id);
-    },
-    [focusChapter],
-  );
-
-  const schematic = <Schematic selected={selectedModelSystem} onSelect={selectModelSystem} />;
-
   return (
-    <div className="explorer-experience" ref={explorerRef} data-active-chapter={activeChapter.id}>
-      <div className="explorer-viewer-column">
-        <div className="explorer-viewer-sticky">
-          <div className="building-view">
+    <div className="building-explorer" data-selected-system={selectedModelSystem}>
+      <div className="explorer-workspace">
+        <ServiceNavigation selected={selectedChapterId} onSelect={selectChapter} />
+        <div className="explorer-visual-column">
+          <div className="building-view explorer-model-frame" data-testid="building-viewer">
             {canUse3d ? (
-              <ClientOnly fallback={schematic}>
-                <SceneBoundary fallback={schematic} onFailure={() => setCanUse3d(false)}>
+              <ClientOnly fallback={<BuildingFallback />}>
+                <SceneBoundary fallback={<BuildingFallback />} onFailure={() => setCanUse3d(false)}>
                   <Suspense
-                    fallback={<div className="scene-loading">Preparing building view…</div>}
+                    fallback={<div className="explorer-loading">Preparing architectural view…</div>}
                   >
                     <Scene
-                      selected={currentServiceId}
-                      onSelect={(id) => {
-                        const system = buildingSystems.find((item) => item.id === id);
-                        if (system) selectModelSystem(system.id);
-                      }}
+                      selected={selectedModelSystem}
+                      onSelect={selectModelSystem}
                       exploded={exploded}
                       isolate={isolate}
                       shell={shell}
-                      view={selectedSystem ? "focus" : "overview"}
+                      floor={floor}
+                      zoom={zoom}
+                      view={selectedModelSystem ? "focus" : "overview"}
                       reset={reset}
                       onSceneError={handleSceneError}
                     />
@@ -246,146 +343,35 @@ export function BuildingExplorer() {
                 </SceneBoundary>
               </ClientOnly>
             ) : (
-              schematic
+              <BuildingFallback />
             )}
-
-            <div className="building-view-caption">
-              <span className="building-tag">ECONEX / BUILDING SYSTEMS</span>
-              <span className="building-model-status">
-                <span className="building-status-dot" />
-                {canUse3d ? "INTERACTIVE 3D MODEL" : "INTERACTIVE 2D SCHEMATIC"}
+            <div className="explorer-model-overlay">
+              <span>ECONEX / BUILDING SYSTEMS</span>
+              <span>
+                <i />
+                {canUse3d ? "INTERACTIVE 3D" : "ILLUSTRATIVE CUTAWAY"}
               </span>
             </div>
-
-            {canUse3d && (
-              <div className="scene-toolbar" role="toolbar" aria-label="Building model controls">
-                <button
-                  type="button"
-                  aria-pressed={exploded}
-                  onClick={() => setExploded((value) => !value)}
-                  title="Separate building floors"
-                >
-                  <Layers size={15} />
-                  <span>Floors</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={isolate}
-                  onClick={() => setIsolate((value) => !value)}
-                  title="Isolate the selected system"
-                >
-                  <Focus size={15} />
-                  <span>Isolate</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!shell}
-                  onClick={() => setShell((value) => !value)}
-                  title={shell ? "Hide glazing" : "Show glazing"}
-                >
-                  <Eye size={15} />
-                  <span>Glazing</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewChapterId(null);
-                    setIsolate(false);
-                    setExploded(false);
-                    setShell(true);
-                    setReset((value) => value + 1);
-                  }}
-                  title="Reset building view"
-                >
-                  <RotateCcw size={15} />
-                  <span>Reset</span>
-                </button>
-              </div>
-            )}
           </div>
-
-          <nav className="explorer-system-nav" aria-label="Building systems">
-            {explorerChapters.map((chapter) => (
-              <a
-                key={chapter.id}
-                href={`#explorer-chapter-${chapter.id}`}
-                className={`explorer-system-link ${activeChapter.id === chapter.id ? "active" : ""}`}
-                aria-current={activeChapter.id === chapter.id ? "location" : undefined}
-                onPointerEnter={() => setPreviewChapterId(chapter.id)}
-                onPointerLeave={() => setPreviewChapterId(null)}
-                onClick={() => {
-                  activeChapterRef.current = chapter.id;
-                  setActiveChapterId(chapter.id);
-                }}
-                onFocus={() => setPreviewChapterId(chapter.id)}
-                onBlur={(event) => {
-                  if (
-                    !(event.relatedTarget instanceof Node) ||
-                    !event.currentTarget.parentElement?.contains(event.relatedTarget)
-                  ) {
-                    setPreviewChapterId(null);
-                  }
-                }}
-              >
-                <span>{chapter.number}</span>
-                <span>{chapter.label}</span>
-              </a>
-            ))}
-          </nav>
-
-          <p className="building-model-note">
-            Illustrative architectural model. Only the four colored system routes are individually
-            represented; maintenance and refrigeration return to the whole-building view.
-          </p>
+          <ModelControls
+            floor={floor}
+            onFloorChange={setFloor}
+            exploded={exploded}
+            onExplodedChange={() => setExploded((value) => !value)}
+            shell={shell}
+            onShellChange={() => setShell((value) => !value)}
+            isolate={isolate}
+            onIsolateChange={() => setIsolate((value) => !value)}
+            hasSelection={Boolean(selectedModelSystem)}
+            onZoom={(direction) => setZoom((value) => Math.max(-2, Math.min(3, value + direction)))}
+            onReset={restoreOverview}
+          />
         </div>
+        <SystemInformationPanel chapter={selectedChapter} />
       </div>
-
-      <div className="explorer-story">
-        {explorerChapters.map((chapter) => (
-          <article
-            key={chapter.id}
-            id={`explorer-chapter-${chapter.id}`}
-            className={`explorer-chapter ${activeChapter.id === chapter.id ? "active" : ""}`}
-            data-chapter-id={chapter.id}
-            aria-labelledby={`explorer-heading-${chapter.id}`}
-          >
-            <div className="explorer-chapter-content">
-              <div className="explorer-chapter-meta">
-                <span>{chapter.number}</span>
-                <span>
-                  {chapter.id === "hvac" ? "HVAC & AIR CONDITIONING" : chapter.label.toUpperCase()}
-                </span>
-              </div>
-              <h3 id={`explorer-heading-${chapter.id}`}>{chapter.heading}</h3>
-              <p className="explorer-chapter-description">{chapter.description}</p>
-              <ul className="explorer-capabilities">
-                {chapter.capabilities.map((capability) => (
-                  <li key={capability}>
-                    <Check size={15} aria-hidden="true" />
-                    {capability}
-                  </li>
-                ))}
-              </ul>
-              {chapter.modelNote && (
-                <p className="explorer-model-limitation">{chapter.modelNote}</p>
-              )}
-              <div className="explorer-chapter-footer">
-                <span className="explorer-selection-indicator">
-                  <span className="building-status-dot" />
-                  {activeChapter.id === chapter.id ? "CURRENT SYSTEM" : "SYSTEM CHAPTER"}
-                </span>
-                <Link
-                  to="/services/$slug"
-                  params={{ slug: chapter.serviceSlug }}
-                  className="text-link explorer-service-link"
-                >
-                  Explore this service <ArrowUpRight size={17} />
-                </Link>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
+      <p className="explorer-disclaimer">
+        This interactive visualization is illustrative and is not a certified engineering design.
+      </p>
     </div>
   );
 }

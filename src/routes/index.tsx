@@ -11,6 +11,7 @@ import {
   TrustBar,
 } from "../components/site";
 import { BuildingExplorer } from "../components/building-explorer";
+import { BeforeAfterComparison } from "../components/before-after-comparison";
 import { HeroStory } from "../components/hero-story";
 export const Route = createFileRoute("/")({
   head: () =>
@@ -28,12 +29,12 @@ function Home() {
       <section id="explore" className="section explorer-section">
         <div className="container">
           <SectionHeading
-            label="THE SYSTEMS BEHIND YOUR SPACE"
+            label="INTERACTIVE BUILDING EXPLORER"
             title={
               <>
-                One building.
+                The systems behind
                 <br />
-                <em>Connected expertise.</em>
+                <em>every space.</em>
               </>
             }
             description="Look beyond the walls. Discover how our expertise brings every part of your building together."
@@ -110,7 +111,7 @@ function Home() {
           </div>
         </div>
       </section>
-      <section className="section">
+      <section id="how-we-work" className="section">
         <div className="container">
           <SectionHeading
             label="A CLEAR PATH FORWARD"
@@ -208,40 +209,7 @@ function Home() {
           </div>
         </div>
       </section>
-      <section className="section maintenance-feature">
-        <div className="container maintenance-grid">
-          <div>
-            <Eyebrow>CARE TODAY. CONFIDENCE TOMORROW.</Eyebrow>
-            <h2>
-              Stay a step ahead.
-              <br />
-              <em>Maintain what matters.</em>
-            </h2>
-            <p>
-              Small checks can make a meaningful difference. Discover a proactive approach to caring
-              for your building’s essential systems.
-            </p>
-            <Link to="/maintenance" className="button">
-              Explore Maintenance <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          <div className="maintenance-list">
-            {[
-              "HVAC system maintenance",
-              "Plumbing inspections",
-              "Electrical maintenance",
-              "Ventilation checks",
-              "Complete building care",
-            ].map((v) => (
-              <div key={v}>
-                <Check size={19} />
-                {v}
-                <ArrowUpRight size={16} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <BeforeAfterComparison />
       <section className="section">
         <div className="container people-grid">
           <div>

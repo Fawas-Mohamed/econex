@@ -30,11 +30,11 @@ function Contact() {
           <div>
             <div className="contact-item">
               <h3>Call us</h3>
-              <a href="tel:+94711111111">+94 71 111 1111</a>
+              <a href="tel:+14164538380"> +1 (416) 453-8380</a>
             </div>
             <div className="contact-item">
               <h3>Message us</h3>
-              <a href="https://wa.me/94711111111" target="_blank" rel="noreferrer">
+              <a href="https://wa.me/14164538380" target="_blank" rel="noreferrer">
                 WhatsApp EcoNex ↗
               </a>
             </div>

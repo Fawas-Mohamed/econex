@@ -9,6 +9,7 @@ import {
   X,
   ChevronDown,
   MapPin,
+  Phone,
   ShieldCheck,
   Wrench,
   Building2,
@@ -173,68 +174,145 @@ export function Navbar() {
   );
 }
 export function Footer() {
+  const footerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+    if (typeof IntersectionObserver === "undefined") {
+      footer.classList.add("is-visible");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          footer.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
   return (
-    <footer className="footer">
+    <footer ref={footerRef} className="footer">
       <div className="container footer-grid">
-        <div>
+        <div className="footer-brand">
           <Link to="/" className="footer-logo" aria-label="EcoNex Air Systems home">
             <BrandMark />
           </Link>
-          <p>
+          <h2>
             Beyond Maintenance.
             <br />
             Engineering Better Living.
+          </h2>
+          <p className="footer-description">
+            Professional HVAC, plumbing, electrical and building maintenance solutions for
+            residential and commercial spaces across Sri Lanka.
           </p>
           <span className="location">
-            <MapPin size={15} /> Sri Lanka
+            <MapPin size={15} aria-hidden="true" /> Sri Lanka
           </span>
         </div>
-        <div>
+        <div className="footer-column footer-explore">
           <h3>Explore</h3>
-          {nav.slice(1).map((n) => (
-            <Link key={n.to} to={n.to}>
-              {n.title}
-            </Link>
-          ))}
+          <Link to="/about">About Us</Link>
+          <Link to="/projects">Projects</Link>
+          <Link to="/maintenance">Maintenance</Link>
+          <Link to="/industries">Industries</Link>
+          <Link to="/" hash="how-we-work">
+            How We Work
+          </Link>
+          <Link to="/contact">Contact</Link>
           <Link to="/faq">FAQs</Link>
         </div>
-        <div>
-          <h3>Our services</h3>
+        <div className="footer-column footer-services">
+          <h3>Our Services</h3>
           {services.map((s) => (
             <Link key={s.slug} to="/services/$slug" params={{ slug: s.slug }}>
               {s.title}
             </Link>
           ))}
         </div>
-        <div>
-          <h3>Let’s talk</h3>
-          <a href="tel:+94711111111">+94 71 111 1111</a>
-          <a href="https://wa.me/94711111111" target="_blank" rel="noreferrer">
-            WhatsApp EcoNex ↗
+        <div className="footer-column footer-talk">
+          <h3>Let’s Talk</h3>
+          <a className="footer-contact-link" href="tel:+14164538380">
+            <Phone size={15} aria-hidden="true" />
+            <span> +1 (416) 453-8380</span>
           </a>
-          <p>
-            Kandy Road, Colombo.
-            <br />
-            Email and hours await official confirmation.
-          </p>
-          <Link to="/contact" className="footer-contact">
-            Contact EcoNex <ArrowUpRight size={18} />
+          <a
+            className="footer-contact-link"
+            href="https://wa.me/14164538380"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon />
+            <span>WhatsApp EcoNex</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          <a
+            className="footer-contact-link footer-address"
+            href="https://www.google.com/maps/search/?api=1&query=Kandy%20Road%2C%20Colombo%2C%20Sri%20Lanka"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MapPin size={15} aria-hidden="true" />
+            <span>Kandy Road, Colombo, Sri Lanka</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          <Link to="/request-quote" className="footer-start">
+            Start a Project <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
-          <Link to="/book-service">Prepare a service request</Link>
-          <Link to="/request-quote">Prepare a quote request</Link>
         </div>
+      </div>
+      <div className="container footer-signature" aria-hidden="true">
+        <span>ECONEX</span>
+        <small>AIR SYSTEMS</small>
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} EcoNex Air Systems. All rights reserved.</span>
-        <div>
+        <nav aria-label="Footer legal links">
           <Link to="/privacy-policy">Privacy Policy</Link>
           <Link to="/terms">Terms & Conditions</Link>
-          <a href="#main" aria-label="Back to top">
-            Back to top ↑
-          </a>
-        </div>
+          <button type="button" onClick={scrollToTop}>
+            Back to Top <ArrowUpRight size={14} aria-hidden="true" />
+          </button>
+        </nav>
       </div>
+      <a
+        className="footer-whatsapp"
+        href="https://wa.me/14164538380"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with EcoNex on WhatsApp"
+        title="Chat with EcoNex"
+      >
+        <WhatsAppIcon />
+        <span className="footer-whatsapp-dot" aria-hidden="true" />
+        <span className="sr-only">Chat with EcoNex</span>
+      </a>
     </footer>
+  );
+}
+
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 448 512" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M380.9 97.1C339 55.1 283.2 32 223.9 32 100.5 32 .1 132.4.1 255.8c0 39.3 10.3 77.7 29.9 111.5L0 480l115.4-30.3c32.8 17.9 69.8 27.3 108.3 27.3h.1c123.3 0 224-100.4 224-223.8 0-59.3-23.1-115.1-65.1-157.1zM223.9 438.7c-33.8 0-66.9-9.1-95.8-26.2l-6.9-4.1-68.5 18 18.3-66.8-4.5-7.2c-18.2-29.1-27.8-62.7-27.8-97.2 0-100.7 82-182.7 182.8-182.7 48.8 0 94.7 19 129.2 53.6 34.5 34.5 53.5 80.4 53.4 129.2 0 100.8-82.1 182.8-182.7 182.8zm100.3-136.9c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.5-14.3 18-17.5 21.7-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29-75.5-65.7-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9s-19.4 19-19.4 46.3 19.9 53.6 22.7 57.3c2.8 3.7 39.1 59.7 94.7 83.7 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.4-2.4-5.1-3.8-10.6-6.5z"
+      />
+    </svg>
   );
 }
 export function Eyebrow({ children }: { children: ReactNode }) {
@@ -311,6 +389,15 @@ export function ServiceGrid({ items = services }: { items?: Service[] }) {
 export function FinalCTA() {
   return (
     <section className="final-cta">
+      <img
+        className="final-cta-image"
+        src={images.architecture}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        width="1792"
+        height="1008"
+      />
       <div className="container">
         <Eyebrow>YOUR SPACE DESERVES BETTER</Eyebrow>
         <h2>
@@ -378,8 +465,10 @@ export function Process() {
       {[
         ["Understand", "We listen to your needs and understand your space."],
         ["Inspect", "We review the system and identify the work required."],
-        ["Solve", "We consider the right solution for your requirements."],
-        ["Complete", "We complete the work and communicate the result."],
+        ["Plan", "We consider an appropriate solution for your requirements."],
+        ["Execute", "We carry out the agreed work with care and attention."],
+        ["Quality check", "We review the work and communicate the result."],
+        ["Ongoing care", "We help you consider the next steps for your systems."],
       ].map(([title, text], i) => (
         <div key={title}>
           <span>0{i + 1}</span>

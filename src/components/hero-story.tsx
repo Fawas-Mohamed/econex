@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { images } from "../data/content";
+import heroVideo from "../assets/econex_hero.mp4";
 
 const systemStories = [
   {
@@ -30,27 +32,74 @@ const systemStories = [
 ];
 
 export function HeroStory() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let active = true;
+    const syncPlayback = () => {
+      if (motionPreference.matches) {
+        video.pause();
+        return;
+      }
+
+      video.play().catch(() => {
+        if (active) setVideoFailed(true);
+      });
+    };
+
+    syncPlayback();
+    motionPreference.addEventListener("change", syncPlayback);
+    return () => {
+      active = false;
+      motionPreference.removeEventListener("change", syncPlayback);
+      video.pause();
+    };
+  }, [videoFailed]);
+
   return (
     <section className="home-hero story-hero" aria-label="EcoNex building systems story">
       <section className="story-panel story-panel--intro">
         <img
-          className="hero-image story-intro-image"
+          className="hero-image story-intro-image hero-video-poster"
           src={images.architecture}
-          alt="Modern tropical architecture with warm interiors and turquoise lighting"
+          alt=""
+          aria-hidden="true"
           width="1792"
           height="1008"
           fetchPriority="high"
         />
+        {!videoFailed && (
+          <video
+            ref={videoRef}
+            className="hero-image hero-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={images.architecture}
+            aria-hidden="true"
+            tabIndex={-1}
+            onError={() => setVideoFailed(true)}
+          >
+            <source src={heroVideo} type="video/mp4" />
+          </video>
+        )}
         <div className="hero-shade" />
         <div className="container hero-content story-intro-content">
           <p className="eyebrow story-eyebrow">ENGINEERED FOR YOUR EVERYDAY</p>
           <h1 className="story-title">
             <span className="story-heading-line">
-              <span>Your Space.</span>
+              <span>Your space.</span>
             </span>
             <span className="story-heading-line">
               <span>
-                Our <em>Expertise.</em>
+                Our <em>expertise.</em>
               </span>
             </span>
           </h1>
@@ -58,7 +107,7 @@ export function HeroStory() {
           <p className="story-support">Everything working better.</p>
           <div className="hero-description story-description">
             Professional HVAC, plumbing, electrical and building maintenance solutions for
-            residential and commercial spaces.
+            residential and commercial spaces across Sri Lanka.
           </div>
           <div className="button-row story-actions">
             <Link className="button" to="/book-service">

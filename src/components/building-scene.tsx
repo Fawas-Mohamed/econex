@@ -1,16 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { BoxGeometry, CylinderGeometry, Quaternion, Vector3 } from "three";
+import { BoxGeometry, CylinderGeometry, Quaternion, Vector3, type Mesh } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
 import {
   buildingSystems,
+  floorTarget,
   getSystem,
   floorOffset,
   systemVisible,
   OVERVIEW_CAMERA,
   OVERVIEW_TARGET,
   type SystemId,
+  type FloorSelection,
   type Point3,
 } from "../lib/building-systems";
 type SceneColor =
@@ -79,6 +81,7 @@ const SystemHighlightContext = createContext<SystemHighlight>({
   hasSelection: false,
   selected: false,
 });
+const FloorOpacityContext = createContext(1);
 function useSceneColors() {
   return useContext(SceneColorsContext);
 }
@@ -118,8 +121,11 @@ function Block({
 }) {
   const colors = useSceneColors();
   const highlight = useContext(SystemHighlightContext);
-  const renderedOpacity =
-    highlight.hasSelection && !highlight.selected ? Math.min(opacity, 0.24) : opacity;
+  const floorOpacity = useContext(FloorOpacityContext);
+  const renderedOpacity = Math.min(
+    highlight.hasSelection && !highlight.selected ? 0.24 : 1,
+    opacity * floorOpacity,
+  );
   const renderedColor =
     highlight.hasSelection && !highlight.selected ? colors.concrete : (color ?? colors.concrete);
   return (
@@ -188,6 +194,49 @@ function Pipe({
     </group>
   );
 }
+
+function FlowPulse({
+  points,
+  color,
+  active,
+}: {
+  points: Point3[];
+  color: string;
+  active: boolean;
+}) {
+  const mesh = useRef<Mesh>(null);
+  const { invalidate } = useThree();
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const path = useMemo(() => points.map((point) => new Vector3(...point)), [points]);
+
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(preference.matches);
+    updatePreference();
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (!active || !mesh.current || path.length < 2) return;
+    if (reducedMotion) {
+      mesh.current.position.copy(path[0]!);
+      return;
+    }
+    const progress = (clock.elapsedTime * 0.32) % (path.length - 1);
+    const index = Math.min(Math.floor(progress), path.length - 2);
+    mesh.current.position.lerpVectors(path[index]!, path[index + 1]!, progress - index);
+    invalidate();
+  });
+
+  if (!active) return null;
+  return (
+    <mesh ref={mesh}>
+      <sphereGeometry args={[0.07, 8, 8]} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.75} />
+    </mesh>
+  );
+}
 function System({
   id,
   selected,
@@ -196,10 +245,10 @@ function System({
   onSelect,
 }: {
   id: SystemId;
-  selected: string;
+  selected: SystemId | "";
   isolate: boolean;
   children: React.ReactNode;
-  onSelect: (s: string) => void;
+  onSelect: (s: SystemId) => void;
 }) {
   if (!systemVisible(id, selected, isolate)) return null;
   return (
@@ -217,86 +266,103 @@ function System({
     </SystemHighlightContext.Provider>
   );
 }
-function Architecture({ exploded, shell }: { exploded: boolean; shell: boolean }) {
+function Architecture({
+  exploded,
+  shell,
+  floor,
+}: {
+  exploded: boolean;
+  shell: boolean;
+  floor: FloorSelection;
+}) {
   const COLORS = useSceneColors();
+  const selectedFloor =
+    floor === "ground" ? 0 : floor === "first" ? 1 : floor === "second" ? 2 : null;
   return (
     <group>
       <Block p={[0, -0.31, 0]} size={[7.6, 0.3, 5.2]} color={COLORS.ground} />
       <Block p={[0, -0.1, 0]} size={[6.05, 0.12, 4.2]} color={COLORS.concrete} />
       <Block p={[0, -0.02, 0]} size={[5.8, 0.08, 3.9]} color={COLORS.wood} />
-      {[0, 1].map((f) => {
+      {[0, 1, 2].map((f) => {
         const y = f * 1.8 + floorOffset(f, exploded);
         return (
-          <group key={f} position={[0, y, 0]}>
-            <Block p={[0, 0, 0]} size={[5.55, 0.16, 3.75]} />
-            {[-2.4, 2.4].map((x) =>
-              [-1.55, 1.55].map((z) => (
-                <Block
-                  key={`${x}${z}`}
-                  p={[x, 0.85, z]}
-                  size={[0.13, 1.7, 0.13]}
-                  color={COLORS.frame}
-                />
-              )),
-            )}
-            <Block p={[0, 0.83, -1.68]} size={[5.05, 1.55, 0.14]} color={COLORS.wall} />
-            <Block p={[-2.5, 0.83, 0]} size={[0.14, 1.55, 3.3]} color={COLORS.wall} />
-            <Block p={[-0.82, 0.72, -0.72]} size={[0.1, 1.35, 1.8]} color={COLORS.wall} />
-            <Block p={[-0.82, 1.45, 0.25]} size={[0.1, 0.24, 1.55]} color={COLORS.wall} />
-            <Block p={[0.15, 0.12, -0.55]} size={[1.65, 0.035, 1.55]} color={COLORS.concrete} />
-            {shell && (
-              <>
-                <Block
-                  p={[2.5, 0.83, 0]}
-                  size={[0.035, 1.5, 3.25]}
-                  color={COLORS.glass}
-                  opacity={0.16}
-                />
-                <Block
-                  p={[0, 0.83, 1.65]}
-                  size={[4.95, 1.5, 0.04]}
-                  color={COLORS.glass}
-                  opacity={0.14}
-                />
-                {[-1.65, 0, 1.65].map((x) => (
+          <FloorOpacityContext.Provider
+            key={f}
+            value={selectedFloor === null || selectedFloor === f ? 1 : 0.12}
+          >
+            <group position={[0, y, 0]}>
+              <Block p={[0, 0, 0]} size={[5.55, 0.16, 3.75]} />
+              {[-2.4, 2.4].map((x) =>
+                [-1.55, 1.55].map((z) => (
                   <Block
-                    key={x}
-                    p={[x, 0.83, 1.65]}
-                    size={[0.055, 1.55, 0.055]}
+                    key={`${x}${z}`}
+                    p={[x, 0.85, z]}
+                    size={[0.13, 1.7, 0.13]}
                     color={COLORS.frame}
                   />
-                ))}
-                {[0.18, 1.45].map((yBand) => (
+                )),
+              )}
+              <Block p={[0, 0.83, -1.68]} size={[5.05, 1.55, 0.14]} color={COLORS.wall} />
+              <Block p={[-2.5, 0.83, 0]} size={[0.14, 1.55, 3.3]} color={COLORS.wall} />
+              <Block p={[-0.82, 0.72, -0.72]} size={[0.1, 1.35, 1.8]} color={COLORS.wall} />
+              <Block p={[-0.82, 1.45, 0.25]} size={[0.1, 0.24, 1.55]} color={COLORS.wall} />
+              <Block p={[0.15, 0.12, -0.55]} size={[1.65, 0.035, 1.55]} color={COLORS.concrete} />
+              {shell && (
+                <>
                   <Block
-                    key={yBand}
-                    p={[0, yBand, 1.65]}
-                    size={[4.98, 0.045, 0.05]}
-                    color={COLORS.frame}
+                    p={[2.5, 0.83, 0]}
+                    size={[0.035, 1.5, 3.25]}
+                    color={COLORS.glass}
+                    opacity={0.16}
                   />
-                ))}
-                <Block p={[2.5, 0.83, -0.1]} size={[0.06, 1.55, 0.06]} color={COLORS.frame} />
-              </>
-            )}
-            <Block p={[1.25, 0.22, 0.58]} size={[1.05, 0.22, 0.48]} color={COLORS.wood} />
-            <Block p={[1.25, 0.47, 0.38]} size={[1.05, 0.34, 0.12]} color={COLORS.wood} />
-            <Block p={[0.55, 0.3, 0.58]} size={[0.12, 0.34, 0.48]} color={COLORS.frame} />
-            <Block p={[-1.62, 0.3, -0.9]} size={[0.85, 0.16, 0.92]} color={COLORS.wood} />
-            <Block p={[-1.62, 0.4, -1.02]} size={[0.78, 0.1, 0.58]} color={COLORS.concrete} />
-            <Block p={[-0.4, 0.38, 0.05]} size={[0.95, 0.1, 0.7]} color={COLORS.wood} />
-            {[-0.72, -0.08].map((x) => (
-              <Block key={x} p={[x, 0.18, 0.05]} size={[0.06, 0.3, 0.06]} color={COLORS.frame} />
-            ))}
-          </group>
+                  <Block
+                    p={[0, 0.83, 1.65]}
+                    size={[4.95, 1.5, 0.04]}
+                    color={COLORS.glass}
+                    opacity={0.14}
+                  />
+                  {[-1.65, 0, 1.65].map((x) => (
+                    <Block
+                      key={x}
+                      p={[x, 0.83, 1.65]}
+                      size={[0.055, 1.55, 0.055]}
+                      color={COLORS.frame}
+                    />
+                  ))}
+                  {[0.18, 1.45].map((yBand) => (
+                    <Block
+                      key={yBand}
+                      p={[0, yBand, 1.65]}
+                      size={[4.98, 0.045, 0.05]}
+                      color={COLORS.frame}
+                    />
+                  ))}
+                  <Block p={[2.5, 0.83, -0.1]} size={[0.06, 1.55, 0.06]} color={COLORS.frame} />
+                </>
+              )}
+              <Block p={[1.25, 0.22, 0.58]} size={[1.05, 0.22, 0.48]} color={COLORS.wood} />
+              <Block p={[1.25, 0.47, 0.38]} size={[1.05, 0.34, 0.12]} color={COLORS.wood} />
+              <Block p={[0.55, 0.3, 0.58]} size={[0.12, 0.34, 0.48]} color={COLORS.frame} />
+              <Block p={[-1.62, 0.3, -0.9]} size={[0.85, 0.16, 0.92]} color={COLORS.wood} />
+              <Block p={[-1.62, 0.4, -1.02]} size={[0.78, 0.1, 0.58]} color={COLORS.concrete} />
+              <Block p={[-0.4, 0.38, 0.05]} size={[0.95, 0.1, 0.7]} color={COLORS.wood} />
+              {[-0.72, -0.08].map((x) => (
+                <Block key={x} p={[x, 0.18, 0.05]} size={[0.06, 0.3, 0.06]} color={COLORS.frame} />
+              ))}
+            </group>
+          </FloorOpacityContext.Provider>
         );
       })}
-      <group position={[0, 3.6 + floorOffset(2, exploded), 0]}>
-        <Block p={[0, 0, 0]} size={[5.9, 0.2, 4.05]} color={COLORS.concrete} />
-        <Block p={[0, 0.13, 0]} size={[5.55, 0.08, 3.75]} color={COLORS.frame} />
-        {[-1.8, -0.9, 0, 0.9, 1.8].map((x) => (
-          <Block key={x} p={[x, 0.4, -0.9]} size={[0.07, 0.48, 1.55]} color={COLORS.wood} />
-        ))}
-        <Block p={[0, 0.64, -0.9]} size={[4.0, 0.07, 1.65]} color={COLORS.wood} />
-      </group>
+      <FloorOpacityContext.Provider value={floor === "all" || floor === "roof" ? 1 : 0.12}>
+        <group position={[0, 5.4 + floorOffset(3, exploded), 0]}>
+          <Block p={[0, 0, 0]} size={[5.9, 0.2, 4.05]} color={COLORS.concrete} />
+          <Block p={[0, 0.13, 0]} size={[5.55, 0.08, 3.75]} color={COLORS.frame} />
+          {[-1.8, -0.9, 0, 0.9, 1.8].map((x) => (
+            <Block key={x} p={[x, 0.4, -0.9]} size={[0.07, 0.48, 1.55]} color={COLORS.wood} />
+          ))}
+          <Block p={[0, 0.64, -0.9]} size={[4.0, 0.07, 1.65]} color={COLORS.wood} />
+        </group>
+      </FloorOpacityContext.Provider>
       <Block p={[0, -0.015, 2.23]} size={[5.2, 0.08, 0.62]} color={COLORS.frame} />
       {Array.from({ length: 5 }, (_, i) => (
         <Block
@@ -315,36 +381,47 @@ function Systems({
   exploded,
   onSelect,
 }: {
-  selected: string;
+  selected: SystemId | "";
   isolate: boolean;
   exploded: boolean;
-  onSelect: (s: string) => void;
+  onSelect: (s: SystemId) => void;
 }) {
   const COLORS = useSceneColors();
-  const offset = floorOffset(1, exploded);
-  const roof = 3.6 + floorOffset(2, exploded);
+  const offset = floorOffset(2, exploded);
+  const roof = 5.4 + floorOffset(3, exploded);
   return (
     <>
       <System id="hvac-air-conditioning" {...{ selected, isolate, onSelect }}>
-        <Block p={[3, 0.04, 0.85]} size={[0.95, 0.08, 0.72]} color={COLORS.frame} />
-        <Block p={[3, 0.5, 0.85]} size={[0.82, 0.82, 0.58]} color={COLORS.cool} />
-        <mesh position={[3, 0.5, 1.148]}>
+        <Block p={[3, roof + 0.04, 0.85]} size={[0.95, 0.08, 0.72]} color={COLORS.frame} />
+        <Block p={[3, roof + 0.5, 0.85]} size={[0.82, 0.82, 0.58]} color={COLORS.cool} />
+        <mesh position={[3, roof + 0.5, 1.148]}>
           <torusGeometry args={[0.23, 0.025, 6, 20]} />
           <meshStandardMaterial color={COLORS.dark} />
         </mesh>
-        <mesh position={[3, 0.5, 1.15]}>
+        <mesh position={[3, roof + 0.5, 1.15]}>
           <circleGeometry args={[0.19, 20]} />
           <meshStandardMaterial color={COLORS.frame} />
         </mesh>
         {[-0.12, 0, 0.12].map((x) => (
-          <Block key={x} p={[3 + x, 0.5, 1.16]} size={[0.025, 0.3, 0.025]} color={COLORS.cool} />
+          <Block
+            key={x}
+            p={[3 + x, roof + 0.5, 1.16]}
+            size={[0.025, 0.3, 0.025]}
+            color={COLORS.cool}
+          />
         ))}
         {[0.38, 0.5, 0.62].map((y) => (
-          <Block key={y} p={[3, y, 1.15]} size={[0.34, 0.018, 0.025]} color={COLORS.cool} />
+          <Block key={y} p={[3, roof + y, 1.15]} size={[0.34, 0.018, 0.025]} color={COLORS.cool} />
         ))}
-        {[0, 1].map((f) => {
+        {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
           const routeY = y + 1.42;
+          const route: Point3[] = [
+            [2.7, roof + 0.35, 1.05],
+            [2.7, routeY, 1.05],
+            [2.7, routeY, -1.4],
+            [1.76, routeY, -1.4],
+          ];
           return (
             <group key={f}>
               <Block p={[1.3, routeY, -1.48]} size={[0.92, 0.25, 0.24]} color={COLORS.cool} />
@@ -357,25 +434,25 @@ function Systems({
                 />
               ))}
               <Pipe
-                points={[
-                  [2.7, 0.56, 1.05],
-                  [2.7, 0.56, -1.4],
-                  [2.7, routeY, -1.4],
-                  [1.76, routeY, -1.4],
-                ]}
+                points={route}
                 color={COLORS.cool}
                 radius={0.026}
                 selected={selected === "hvac-air-conditioning"}
               />
               <Pipe
                 points={[
-                  [2.82, 0.56, 1.05],
-                  [2.82, 0.56, -1.28],
+                  [2.82, roof + 0.35, 1.05],
+                  [2.82, routeY - 0.08, 1.05],
                   [2.82, routeY - 0.08, -1.28],
                   [1.76, routeY - 0.08, -1.28],
                 ]}
                 color={COLORS.frame}
                 radius={0.02}
+              />
+              <FlowPulse
+                points={route}
+                color={COLORS.cool}
+                active={selected === "hvac-air-conditioning"}
               />
               {[0, 1, 2].map((i) => (
                 <mesh
@@ -395,7 +472,7 @@ function Systems({
         <Pipe
           points={[
             [-2.05, 0.08, 1.55],
-            [-2.05, 3.12 + offset, 1.55],
+            [-2.05, 5.12 + offset, 1.55],
           ]}
           color={COLORS.water}
           radius={0.05}
@@ -404,25 +481,31 @@ function Systems({
         <Pipe
           points={[
             [-1.82, 0.08, 1.35],
-            [-1.82, 3.16 + offset, 1.35],
+            [-1.82, 5.16 + offset, 1.35],
           ]}
           color={COLORS.drain}
           radius={0.065}
         />
-        {[0, 1].map((f) => {
+        <FlowPulse
+          points={[
+            [-2.05, 0.08, 1.55],
+            [-2.05, 5.12 + offset, 1.55],
+          ]}
+          color={COLORS.water}
+          active={selected === "plumbing"}
+        />
+        {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
+          const branch: Point3[] = [
+            [-2.05, y + 0.92, 1.55],
+            [-2.05, y + 0.92, -0.62],
+            [-1.55, y + 0.92, -0.62],
+            [-1.55, y + 0.72, -0.62],
+          ];
           return (
             <group key={f}>
-              <Pipe
-                points={[
-                  [-2.05, y + 0.92, 1.55],
-                  [-2.05, y + 0.92, -0.62],
-                  [-1.55, y + 0.92, -0.62],
-                  [-1.55, y + 0.72, -0.62],
-                ]}
-                color={COLORS.water}
-                selected={selected === "plumbing"}
-              />
+              <Pipe points={branch} color={COLORS.water} selected={selected === "plumbing"} />
+              <FlowPulse points={branch} color={COLORS.water} active={selected === "plumbing"} />
               <Pipe
                 points={[
                   [-1.55, y + 0.68, -0.62],
@@ -460,28 +543,38 @@ function Systems({
         <Pipe
           points={[
             [0.55, 0.9, 1.5],
-            [0.55, 3.25 + offset, 1.5],
+            [0.55, 5.25 + offset, 1.5],
           ]}
           color={COLORS.power}
           radius={0.03}
           selected={selected === "electrical"}
         />
-        {[0, 1].map((f) => {
+        <FlowPulse
+          points={[
+            [0.55, 0.9, 1.5],
+            [0.55, 5.25 + offset, 1.5],
+          ]}
+          color={COLORS.power}
+          active={selected === "electrical"}
+        />
+        {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
           const circuitY = y + 1.52;
+          const circuit: Point3[] = [
+            [0.55, circuitY, 1.5],
+            [0.55, circuitY, 0.12],
+            [-1.3, circuitY, 0.12],
+            [-1.3, circuitY, -0.8],
+          ];
           return (
             <group key={f}>
               <Pipe
-                points={[
-                  [0.55, circuitY, 1.5],
-                  [0.55, circuitY, 0.12],
-                  [-1.3, circuitY, 0.12],
-                  [-1.3, circuitY, -0.8],
-                ]}
+                points={circuit}
                 color={COLORS.power}
                 radius={0.027}
                 selected={selected === "electrical"}
               />
+              <FlowPulse points={circuit} color={COLORS.power} active={selected === "electrical"} />
               <Pipe
                 points={[
                   [0.55, circuitY, 0.12],
@@ -513,29 +606,26 @@ function Systems({
             color={COLORS.dark}
           />
         ))}
-        <Pipe
-          points={[
-            [0.15, roof + 0.12, -0.82],
-            [0.15, 3.36 + offset, -0.82],
-            [0.15, 1.48, -0.82],
-          ]}
-          color={COLORS.air}
-          radius={0.105}
-          selected={selected === "ventilation"}
-        />
-        <Pipe
-          points={[
-            [1.05, roof + 0.12, -0.82],
-            [1.05, 3.28 + offset, -0.82],
-            [1.05, 1.42, -0.82],
-          ]}
-          color={COLORS.returnAir}
-          radius={0.085}
-        />
-        {[0, 1].map((f) => {
+        {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
+          const supply: Point3[] = [
+            [0.15, roof + 0.12, -0.82],
+            [0.15, y + 1.48, -0.82],
+          ];
+          const extract: Point3[] = [
+            [1.05, roof + 0.12, -0.82],
+            [1.05, y + 1.42, -0.82],
+          ];
           return (
             <group key={f}>
+              <Pipe
+                points={supply}
+                color={COLORS.air}
+                radius={0.105}
+                selected={selected === "ventilation"}
+              />
+              <FlowPulse points={supply} color={COLORS.air} active={selected === "ventilation"} />
+              <Pipe points={extract} color={COLORS.returnAir} radius={0.085} />
               <Block p={[0.1, y + 1.47, -0.45]} size={[3.5, 0.18, 0.3]} color={COLORS.air} />
               <Block p={[0.3, y + 1.47, 0.25]} size={[0.28, 0.18, 1.3]} color={COLORS.air} />
               <Block p={[-0.9, y + 1.4, -0.3]} size={[2.0, 0.12, 0.18]} color={COLORS.returnAir} />
@@ -556,6 +646,79 @@ function Systems({
           );
         })}
       </System>
+      <System id="building-maintenance" {...{ selected, isolate, onSelect }}>
+        {[0, 1, 2].map((f) => {
+          const y = f * 1.8 + floorOffset(f, exploded);
+          return (
+            <group key={f}>
+              <Block p={[2.15, y + 1.26, 1.82]} size={[0.26, 0.26, 0.12]} color={COLORS.cool} />
+              <mesh position={[2.15, y + 1.26, 1.9]}>
+                <torusGeometry args={[0.22, 0.025, 6, 20]} />
+                <meshStandardMaterial
+                  color={COLORS.cool}
+                  emissive={selected === "building-maintenance" ? COLORS.cool : "#000000"}
+                  emissiveIntensity={selected === "building-maintenance" ? 0.35 : 0}
+                />
+              </mesh>
+            </group>
+          );
+        })}
+        <FlowPulse
+          points={[
+            [2.15, 1.26, 1.9],
+            [2.15, 3.06 + floorOffset(1, exploded), 1.9],
+            [2.15, 4.86 + floorOffset(2, exploded), 1.9],
+          ]}
+          color={COLORS.cool}
+          active={selected === "building-maintenance"}
+        />
+      </System>
+      <System id="refrigeration" {...{ selected, isolate, onSelect }}>
+        <Block p={[-2.35, 0.24, -2.02]} size={[1.0, 0.48, 0.72]} color={COLORS.frame} />
+        <Block p={[-2.35, 0.68, -2.02]} size={[0.82, 0.4, 0.58]} color={COLORS.cool} />
+        <mesh position={[-2.35, 0.68, -1.72]}>
+          <torusGeometry args={[0.16, 0.022, 6, 18]} />
+          <meshStandardMaterial color={COLORS.dark} />
+        </mesh>
+        <Block p={[-1.42, 0.82, -0.75]} size={[0.74, 1.1, 0.86]} color={COLORS.wall} />
+        <Block
+          p={[-1.42, 0.82, -0.28]}
+          size={[0.66, 0.98, 0.08]}
+          color={COLORS.glass}
+          opacity={0.28}
+        />
+        <Pipe
+          points={[
+            [-2.0, 0.82, -2.02],
+            [-1.52, 0.82, -2.02],
+            [-1.52, 0.82, -1.18],
+            [-1.52, 0.82, -0.75],
+          ]}
+          color={COLORS.cool}
+          radius={0.045}
+          selected={selected === "refrigeration"}
+        />
+        <Pipe
+          points={[
+            [-2.0, 0.62, -2.02],
+            [-1.68, 0.62, -2.02],
+            [-1.68, 0.62, -1.18],
+            [-1.68, 0.62, -0.75],
+          ]}
+          color={COLORS.returnAir}
+          radius={0.035}
+        />
+        <FlowPulse
+          points={[
+            [-2.0, 0.82, -2.02],
+            [-1.52, 0.82, -2.02],
+            [-1.52, 0.82, -1.18],
+            [-1.52, 0.82, -0.75],
+          ]}
+          color={COLORS.cool}
+          active={selected === "refrigeration"}
+        />
+      </System>
     </>
   );
 }
@@ -564,13 +727,17 @@ function CameraRig({
   view,
   reset,
   exploded,
+  floor,
+  zoom,
   onSettled,
   onSceneError,
 }: {
-  selected: string;
+  selected: SystemId | "";
   view: "overview" | "focus";
   reset: number;
   exploded: boolean;
+  floor: FloorSelection;
+  zoom: number;
   onSettled: (state?: "moving" | "settled") => void;
   onSceneError: (error: unknown) => void;
 }) {
@@ -586,11 +753,33 @@ function CameraRig({
     reduced.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const config = view === "focus" ? getSystem(selected) : undefined;
     const roofOffset =
-      view === "focus" && exploded && selected === "ventilation" ? floorOffset(2, true) : 0;
+      view === "focus" &&
+      exploded &&
+      (selected === "ventilation" ||
+        selected === "hvac-air-conditioning" ||
+        selected === "building-maintenance")
+        ? floorOffset(selected === "building-maintenance" ? 1 : 3, true)
+        : 0;
     destination.current.set(...(config?.camera ?? OVERVIEW_CAMERA));
     destination.current.y += roofOffset;
     target.current.set(...(config?.target ?? OVERVIEW_TARGET));
     target.current.y += roofOffset;
+    const selectedFloorTarget = floorTarget(floor);
+    if (selectedFloorTarget !== null) {
+      const selectedFloorIndex =
+        floor === "ground" ? 0 : floor === "first" ? 1 : floor === "second" ? 2 : 3;
+      const focusedFloorY =
+        selectedFloorTarget + (exploded ? floorOffset(selectedFloorIndex, true) : 0);
+      const shift = focusedFloorY - target.current.y;
+      destination.current.y += shift;
+      target.current.y = focusedFloorY;
+    }
+    const direction = destination.current.clone().sub(target.current).normalize();
+    const distance = Math.min(
+      17,
+      Math.max(6, destination.current.distanceTo(target.current) - zoom * 1.15),
+    );
+    destination.current.copy(target.current).addScaledVector(direction, distance);
     moving.current = true;
     settle.current("moving");
     if (reduced.current) {
@@ -601,7 +790,7 @@ function CameraRig({
       settle.current();
     }
     invalidate();
-  }, [selected, view, reset, exploded, camera, invalidate]);
+  }, [selected, view, reset, exploded, floor, zoom, camera, invalidate]);
   useFrame((_, dt) => {
     if (!moving.current || !controls.current) return;
     const k = 1 - Math.exp(-6 * Math.min(dt, 0.05));
@@ -639,6 +828,7 @@ function CameraRig({
       ref={controls}
       makeDefault
       enablePan={false}
+      enableZoom
       enableDamping
       dampingFactor={0.15}
       minDistance={6}
@@ -654,11 +844,13 @@ function CameraRig({
   );
 }
 function hotspotPoint(id: SystemId, point: Point3, exploded: boolean): Point3 {
-  return [
-    point[0],
-    point[1] + (id === "ventilation" ? floorOffset(2, exploded) : floorOffset(1, exploded) * 0.3),
-    point[2],
-  ];
+  const floor =
+    id === "ventilation" || id === "hvac-air-conditioning"
+      ? 3
+      : id === "building-maintenance"
+        ? 1
+        : 2;
+  return [point[0], point[1] + floorOffset(floor, exploded), point[2]];
 }
 const PROJECTED = new Vector3();
 function HotspotProjector({
@@ -693,15 +885,19 @@ export default function BuildingScene({
   exploded,
   isolate,
   shell,
+  floor,
+  zoom,
   view,
   reset,
   onSceneError,
 }: {
-  selected: string;
-  onSelect: (s: string) => void;
+  selected: SystemId | "";
+  onSelect: (s: SystemId) => void;
   exploded: boolean;
   isolate: boolean;
   shell: boolean;
+  floor: FloorSelection;
+  zoom: number;
   view: "overview" | "focus";
   reset: number;
   onSceneError: (error: unknown) => void;
@@ -715,6 +911,7 @@ export default function BuildingScene({
       data-testid="building-scene"
       ref={wrapper}
       data-camera-state="moving"
+      onWheelCapture={(event) => event.stopPropagation()}
     >
       <Canvas
         frameloop="demand"
@@ -726,7 +923,7 @@ export default function BuildingScene({
           <ambientLight intensity={1.35} />
           <hemisphereLight args={["#e8fff5", "#244f40", 1.1]} />
           <directionalLight position={[4, 8, 6]} intensity={2} />
-          <Architecture exploded={exploded} shell={shell} />
+          <Architecture exploded={exploded} shell={shell} floor={floor} />
           <Systems {...{ selected, isolate, exploded, onSelect }} />
           <HotspotProjector exploded={exploded} refs={hotspots} />
           <CameraRig
@@ -734,6 +931,8 @@ export default function BuildingScene({
             view={view}
             reset={reset}
             exploded={exploded}
+            floor={floor}
+            zoom={zoom}
             onSceneError={onSceneError}
             onSettled={(state = "settled") =>
               wrapper.current?.setAttribute("data-camera-state", state)
@@ -758,9 +957,7 @@ export default function BuildingScene({
           <span className="hotspot-name">{s.label}</span>
         </button>
       ))}
-      <span className="scene-help">
-        Drag to rotate · Scroll or pinch to zoom · Select a hotspot
-      </span>
+      <span className="scene-help">Drag to rotate · Pinch to zoom · Select a hotspot</span>
     </div>
   );
 }

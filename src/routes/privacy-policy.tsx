@@ -54,7 +54,7 @@ function Privacy() {
           <h2>Contact</h2>
           <p>
             EcoNex Air Systems — Kandy Road, Colombo. Phone:{" "}
-            <a href="tel:+94711111111">+94 71 111 1111</a>. An official privacy email address is
+            <a href="tel:+14164538380"> +1 (416) 453-8380</a>. An official privacy email address is
             awaiting confirmation.
           </p>
         </div>
