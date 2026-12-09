@@ -1,0 +1,144 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ShieldCheck, Wrench, Heart, Check } from "lucide-react";
+import { images, pageHead } from "../data/content";
+import { PageHero, Eyebrow, SectionHeading, Process, FinalCTA } from "../components/site";
+export const Route = createFileRoute("/about")({
+  head: () =>
+    pageHead(
+      "About Us",
+      "Get to know EcoNex Air Systems and our approach to engineering and building care in Sri Lanka.",
+    ),
+  component: About,
+});
+function About() {
+  return (
+    <>
+      <PageHero
+        label="ABOUT ECONEX"
+        title={
+          <>
+            Beyond maintenance.
+            <br />
+            <em>Engineering better living.</em>
+          </>
+        }
+        description="Professional engineering and maintenance support for the spaces where life and business happen."
+        image={images.architecture}
+      />
+      <section className="section">
+        <div className="container content-two">
+          <div>
+            <Eyebrow>OUR PERSPECTIVE</Eyebrow>
+            <h2>
+              Better buildings.
+              <br />
+              <em>Better everyday.</em>
+            </h2>
+            <p>
+              EcoNex Air Systems brings HVAC, plumbing, electrical and building maintenance services
+              together for residential and commercial properties in Sri Lanka.
+            </p>
+            <p className="section-intro">
+              From comfort and airflow to the essential systems behind the walls, we take a
+              connected view of your space. Our focus is on understanding the requirement and
+              considering an appropriate, practical solution.
+            </p>
+            <ul className="check-list">
+              <li>
+                <Check size={18} />
+                Residential and commercial service requirements
+              </li>
+              <li>
+                <Check size={18} />
+                Eight connected service categories
+              </li>
+              <li>
+                <Check size={18} />
+                Locally focused engineering and maintenance
+              </li>
+            </ul>
+          </div>
+          <img
+            src={images.why}
+            alt="Equipment inspection and maintenance"
+            width="768"
+            height="1024"
+            loading="lazy"
+          />
+        </div>
+      </section>
+      <section className="section services-section">
+        <div className="container">
+          <SectionHeading
+            label="WHAT GUIDES US"
+            title={
+              <>
+                Expertise with purpose.
+                <br />
+                <em>Care with perspective.</em>
+              </>
+            }
+          />
+          <div className="cards-three">
+            {[
+              [
+                ShieldCheck,
+                "Professional care",
+                "A careful, considered approach to the systems your property depends on.",
+              ],
+              [
+                Wrench,
+                "Practical solutions",
+                "Start by understanding the requirement before determining the work needed.",
+              ],
+              [
+                Heart,
+                "People-first thinking",
+                "Respect the spaces you live and work in, and keep the conversation clear.",
+              ],
+            ].map(([Icon, title, text]) => {
+              const I = Icon as typeof ShieldCheck;
+              return (
+                <div className="info-card" key={String(title)}>
+                  <I size={32} />
+                  <h3>{String(title)}</h3>
+                  <p>{String(text)}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="container">
+          <SectionHeading label="OUR PROCESS" title="A thoughtful way to work" />
+          <Process />
+        </div>
+      </section>
+      <section className="section services-section">
+        <div className="container content-two">
+          <div>
+            <Eyebrow>OUR PEOPLE</Eyebrow>
+            <h2>
+              The expertise
+              <br />
+              <em>behind EcoNex.</em>
+            </h2>
+            <p>
+              Team profiles, approved photographs and verified qualifications will be added here
+              once supplied by EcoNex.
+            </p>
+          </div>
+          <div className="empty-panel">
+            <h3>Official company information</h3>
+            <p>
+              Company history, team details, qualifications and certifications are awaiting
+              confirmation. We do not present sample names, credentials or achievements as real.
+            </p>
+          </div>
+        </div>
+      </section>
+      <FinalCTA />
+    </>
+  );
+}
