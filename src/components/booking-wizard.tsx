@@ -36,6 +36,7 @@ const labels = [
 type Preview = { name: string; url: string };
 export function BookingWizard({ initialService }: { initialService: string }) {
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [data, setData] = useState<BookingData>({
     service: services.some((s) => s.slug === initialService) ? initialService : "",
     property: "",
@@ -80,6 +81,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
       setReference(`DEMO-${Date.now().toString(36).toUpperCase()}`);
       return;
     }
+    setDirection("forward");
     setStep((s) => s + 1);
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -121,6 +123,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
   if (reference)
     return (
       <div className="form-panel success-panel" role="status">
+        <span className="success-sparkle" aria-hidden="true" />
         <CheckCircle2 size={48} />
         <h2>Demo request prepared.</h2>
         <span className="demo-ref">{reference}</span>
@@ -170,6 +173,9 @@ export function BookingWizard({ initialService }: { initialService: string }) {
       </div>
       <div className="wizard-layout">
         <aside className="wizard-sidebar">
+          <div className="wizard-progress" aria-hidden="true">
+            <span style={{ transform: `scaleY(${step / 6})` }} />
+          </div>
           <ol>
             {labels.map((label, i) => (
               <li
@@ -190,7 +196,12 @@ export function BookingWizard({ initialService }: { initialService: string }) {
             </a>
           </p>
         </aside>
-        <div className="wizard-main">
+        <div key={step} className={`wizard-main wizard-step-${direction}`}>
+          <div className="wizard-step-dots" aria-hidden="true">
+            {labels.map((label, index) => (
+              <span key={label} data-active={index <= step} />
+            ))}
+          </div>
           <span className="eyebrow">STEP {step + 1} OF 7</span>
           <h2 ref={heading} tabIndex={-1}>
             {labels[step]}
@@ -386,8 +397,10 @@ export function BookingWizard({ initialService }: { initialService: string }) {
               className="button outline"
               disabled={step === 0}
               onClick={() => {
+                setDirection("back");
                 setStep((s) => s - 1);
                 setErrors({});
+                requestAnimationFrame(() => heading.current?.focus());
               }}
             >
               <ArrowLeft size={17} /> Back

@@ -1,18 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Plus, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Plus, ArrowRight } from "lucide-react";
 import { images, pageHead, projects, faqs } from "../data/content";
-import {
-  Eyebrow,
-  SectionHeading,
-  ServiceGrid,
-  FinalCTA,
-  FAQList,
-  Process,
-  TrustBar,
-} from "../components/site";
+import { Eyebrow, SectionHeading, FinalCTA, FAQList, Process, TrustBar } from "../components/site";
 import { BuildingExplorer } from "../components/building-explorer";
 import { BeforeAfterComparison } from "../components/before-after-comparison";
 import { HeroStory } from "../components/hero-story";
+import { ServiceShowcase } from "../components/service-showcase";
+import { WhyShowcase } from "../components/why-showcase";
+import { Reveal, RevealGroup } from "../components/reveal";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
@@ -63,52 +58,12 @@ function Home() {
               All our services <ArrowUpRight size={19} />
             </Link>
           </SectionHeading>
-          <ServiceGrid />
+          <ServiceShowcase />
         </div>
       </section>
       <section className="section why-section">
-        <div className="container why-grid">
-          <div className="why-image">
-            <img
-              src={images.why}
-              alt="Detailed HVAC equipment inspection"
-              loading="lazy"
-              width="768"
-              height="1024"
-            />
-            <div className="image-caption">
-              <span>PRECISION IN EVERY DETAIL</span>
-              <Plus size={22} />
-            </div>
-          </div>
-          <div>
-            <Eyebrow>WHY ECONEX</Eyebrow>
-            <h2>
-              More than a repair.
-              <br />
-              <em>A better way to care.</em>
-            </h2>
-            <p className="section-intro">
-              Your building is more than a collection of systems. It’s where life happens. We bring
-              a thoughtful, complete approach to keeping it working.
-            </p>
-            {[
-              "Professional expertise",
-              "Reliable, practical solutions",
-              "Quality workmanship",
-              "Customer-focused service",
-              "Complete building care",
-            ].map((v, i) => (
-              <div className="why-item" key={v}>
-                <span>0{i + 1}</span>
-                <h3>{v}</h3>
-                <Check size={18} />
-              </div>
-            ))}
-            <Link to="/about" className="text-link">
-              Get to know EcoNex <ArrowUpRight size={18} />
-            </Link>
-          </div>
+        <div className="container">
+          <WhyShowcase />
         </div>
       </section>
       <section id="how-we-work" className="section">
@@ -128,48 +83,50 @@ function Home() {
         </div>
       </section>
       <section className="solutions-section">
-        <div className="solution-panel">
-          <img
-            src={images.residential}
-            alt="Tropical residential property"
-            loading="lazy"
-            width="768"
-            height="960"
-          />
-          <div>
-            <Eyebrow>01 / RESIDENTIAL</Eyebrow>
-            <h2>
-              For the place
-              <br />
-              you call <em>home.</em>
-            </h2>
-            <p>Comfort, convenience and care for everyday living.</p>
-            <Link to="/industries" className="text-link">
-              Residential solutions <ArrowUpRight size={20} />
-            </Link>
-          </div>
-        </div>
-        <div className="solution-panel">
-          <img
-            src={images.maintenance}
-            alt="Commercial building infrastructure"
-            loading="lazy"
-            width="1024"
-            height="768"
-          />
-          <div>
-            <Eyebrow>02 / COMMERCIAL</Eyebrow>
-            <h2>
-              For spaces that
-              <br />
-              mean <em>business.</em>
-            </h2>
-            <p>Connected expertise to keep your operations moving.</p>
-            <Link to="/industries" className="text-link">
-              Commercial solutions <ArrowUpRight size={20} />
-            </Link>
-          </div>
-        </div>
+        <RevealGroup>
+          <Reveal as="div" variant="up" className="solution-panel">
+            <img
+              src={images.residential}
+              alt="Tropical residential property"
+              loading="lazy"
+              width="768"
+              height="960"
+            />
+            <div>
+              <Eyebrow>01 / RESIDENTIAL</Eyebrow>
+              <h2>
+                For the place
+                <br />
+                you call <em>home.</em>
+              </h2>
+              <p>Comfort, convenience and care for everyday living.</p>
+              <Link to="/industries" className="text-link">
+                Residential solutions <ArrowUpRight size={20} />
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal as="div" variant="up" className="solution-panel">
+            <img
+              src={images.maintenance}
+              alt="Commercial building infrastructure"
+              loading="lazy"
+              width="1024"
+              height="768"
+            />
+            <div>
+              <Eyebrow>02 / COMMERCIAL</Eyebrow>
+              <h2>
+                For spaces that
+                <br />
+                mean <em>business.</em>
+              </h2>
+              <p>Connected expertise to keep your operations moving.</p>
+              <Link to="/industries" className="text-link">
+                Commercial solutions <ArrowUpRight size={20} />
+              </Link>
+            </div>
+          </Reveal>
+        </RevealGroup>
       </section>
       <section className="section">
         <div className="container">
@@ -189,29 +146,33 @@ function Home() {
             </Link>
           </SectionHeading>
           <div className="project-grid">
-            {projects.slice(0, 2).map((p) => (
-              <Link
-                to="/projects/$slug"
-                params={{ slug: p.slug }}
-                className="project-card"
-                key={p.slug}
-              >
-                <img src={p.image} alt={p.title} loading="lazy" width="1024" height="768" />
-                <div>
-                  <span className="technical-label">{p.property} / ILLUSTRATIVE CONCEPT</span>
-                  <h3>
-                    {p.title}
-                    <ArrowUpRight size={24} />
-                  </h3>
-                </div>
-              </Link>
-            ))}
+            <RevealGroup>
+              {projects.slice(0, 2).map((p) => (
+                <Reveal
+                  as={Link}
+                  to="/projects/$slug"
+                  params={{ slug: p.slug }}
+                  className="project-card"
+                  variant="up"
+                  key={p.slug}
+                >
+                  <img src={p.image} alt={p.title} loading="lazy" width="1024" height="768" />
+                  <div>
+                    <span className="technical-label">{p.property} / ILLUSTRATIVE CONCEPT</span>
+                    <h3>
+                      {p.title}
+                      <ArrowUpRight size={24} />
+                    </h3>
+                  </div>
+                </Reveal>
+              ))}
+            </RevealGroup>
           </div>
         </div>
       </section>
       <BeforeAfterComparison />
       <section className="section">
-        <div className="container people-grid">
+        <Reveal as="div" variant="up" className="container people-grid">
           <div>
             <Eyebrow>THE PEOPLE BEHIND THE WORK</Eyebrow>
             <h2>
@@ -227,7 +188,7 @@ function Home() {
               About our approach <ArrowUpRight size={18} />
             </Link>
           </div>
-          <div className="review-empty">
+          <Reveal as="div" variant="up" className="review-empty">
             <span className="quote-mark">“</span>
             <Eyebrow>CUSTOMER PERSPECTIVES</Eyebrow>
             <h3>
@@ -239,8 +200,8 @@ function Home() {
               We believe feedback should speak for itself. Verified customer reviews are awaiting
               approval — no sample reviews presented as real.
             </p>
-          </div>
-        </div>
+          </Reveal>
+        </Reveal>
       </section>
       <section className="expertise-strip">
         <img
@@ -263,7 +224,7 @@ function Home() {
         </div>
       </section>
       <section className="section">
-        <div className="container faq-home">
+        <Reveal as="div" variant="up" className="container faq-home">
           <div>
             <Eyebrow>A LITTLE CLARITY</Eyebrow>
             <h2>
@@ -276,7 +237,7 @@ function Home() {
             </Link>
           </div>
           <FAQList items={faqs.slice(0, 4)} />
-        </div>
+        </Reveal>
       </section>
       <FinalCTA />
     </>

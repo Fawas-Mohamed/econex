@@ -15,9 +15,19 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
   it.each([
-    "/services", "/services/electrical", "/about", "/projects", "/projects/tropical-villa",
-    "/maintenance", "/industries", "/book-service", "/request-quote", "/contact",
-    "/faq", "/privacy-policy", "/terms",
+    "/services",
+    "/services/electrical",
+    "/about",
+    "/projects",
+    "/projects/tropical-villa",
+    "/maintenance",
+    "/industries",
+    "/book-service",
+    "/request-quote",
+    "/contact",
+    "/faq",
+    "/privacy-policy",
+    "/terms",
   ])("matches the requested website page %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);

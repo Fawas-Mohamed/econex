@@ -56,7 +56,7 @@ function Quote() {
               request or create a quotation.
             </div>
             <a href="tel:+14164538380" className="text-link">
-              For a real enquiry:  +1 (416) 453-8380
+              For a real enquiry: +1 (416) 453-8380
             </a>
           </div>
           <EnquiryForm quote />

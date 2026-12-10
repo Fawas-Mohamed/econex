@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { images } from "../data/content";
@@ -33,6 +33,8 @@ const systemStories = [
 
 export function HeroStory() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
@@ -61,10 +63,72 @@ export function HeroStory() {
     };
   }, [videoFailed]);
 
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrowScreen = window.matchMedia("(max-width: 699px)");
+    let frame = 0;
+
+    const clearParallax = () => {
+      [posterRef.current, videoRef.current].forEach((element) => {
+        if (!element) return;
+        element.style.transform = "";
+        element.style.willChange = "";
+      });
+    };
+    const update = () => {
+      if (motionPreference.matches || narrowScreen.matches) {
+        clearParallax();
+        return;
+      }
+
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        clearParallax();
+        return;
+      }
+
+      const offset = Math.min(40, Math.max(0, -rect.top * 0.3));
+      [posterRef.current, videoRef.current].forEach((element) => {
+        if (!element) return;
+        element.style.transform = `translate3d(0, ${offset}px, 0)`;
+        element.style.willChange = "transform";
+      });
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+    const sync = () => {
+      schedule();
+      if (motionPreference.matches || narrowScreen.matches) clearParallax();
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motionPreference.addEventListener("change", sync);
+    narrowScreen.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motionPreference.removeEventListener("change", sync);
+      narrowScreen.removeEventListener("change", sync);
+      if (frame) window.cancelAnimationFrame(frame);
+      clearParallax();
+    };
+  }, []);
+
   return (
     <section className="home-hero story-hero" aria-label="EcoNex building systems story">
-      <section className="story-panel story-panel--intro">
+      <section ref={heroRef} className="story-panel story-panel--intro">
         <img
+          ref={posterRef}
           className="hero-image story-intro-image hero-video-poster"
           src={images.architecture}
           alt=""
@@ -95,11 +159,25 @@ export function HeroStory() {
           <p className="eyebrow story-eyebrow">ENGINEERED FOR YOUR EVERYDAY</p>
           <h1 className="story-title">
             <span className="story-heading-line">
-              <span>Your space.</span>
+              <span>
+                <span className="story-word" style={{ "--word-index": 0 } as CSSProperties}>
+                  <span>Your</span>
+                </span>{" "}
+                <span className="story-word" style={{ "--word-index": 1 } as CSSProperties}>
+                  <span>space.</span>
+                </span>
+              </span>
             </span>
             <span className="story-heading-line">
               <span>
-                Our <em>expertise.</em>
+                <span className="story-word" style={{ "--word-index": 2 } as CSSProperties}>
+                  <span>Our</span>
+                </span>{" "}
+                <span className="story-word" style={{ "--word-index": 3 } as CSSProperties}>
+                  <span>
+                    <em>expertise.</em>
+                  </span>
+                </span>
               </span>
             </span>
           </h1>

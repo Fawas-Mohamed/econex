@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "../data/content";
 import { PageHero } from "../components/site";
+import { LegalReading } from "../components/legal-reading";
 export const Route = createFileRoute("/privacy-policy")({
   head: () =>
     pageHead(
@@ -18,45 +19,48 @@ function Privacy() {
         description="Information about how this demonstration handles the information you enter."
       />
       <section className="section">
-        <div className="container legal-content">
-          <div className="draft-notice">
-            Draft for owner review. This describes the current frontend demonstration, not a final
-            approved company privacy policy.
-          </div>
-          <h2>Information you enter</h2>
-          <p>
-            Service requests, quote enquiries and contact forms on this website are demonstrations.
-            Information entered in them is held temporarily in the page and is not submitted to
-            EcoNex. Reloading or leaving the form clears that demonstration information.
-          </p>
-          <h2>Image attachments</h2>
-          <p>
-            Images selected in the booking demonstration are previewed on your device. They are not
-            uploaded to EcoNex or stored by this website’s booking form.
-          </p>
-          <h2>Theme preference</h2>
-          <p>
-            This website uses browser storage to remember your light or dark theme preference. The
-            preference does not contain your name, contact details or service enquiry.
-          </p>
-          <h2>External services and links</h2>
-          <p>
-            Fonts and website images may be loaded from external hosting services. Opening WhatsApp
-            or Google Maps leaves this website and is subject to those services’ own privacy
-            policies. A phone link asks your device to initiate a call.
-          </p>
-          <h2>Before live enquiries are enabled</h2>
-          <p>
-            The owner should approve a final privacy policy explaining any future collection,
-            delivery, retention and deletion of enquiry information. No real enquiry delivery is
-            currently enabled.
-          </p>
-          <h2>Contact</h2>
-          <p>
-            EcoNex Air Systems — Kandy Road, Colombo. Phone:{" "}
-            <a href="tel:+14164538380"> +1 (416) 453-8380</a>. An official privacy email address is
-            awaiting confirmation.
-          </p>
+        <div className="container">
+          <LegalReading>
+            <div className="draft-notice">
+              Draft for owner review. This describes the current frontend demonstration, not a final
+              approved company privacy policy.
+            </div>
+            <h2>Information you enter</h2>
+            <p>
+              Service requests, quote enquiries and contact forms on this website are
+              demonstrations. Information entered in them is held temporarily in the page and is not
+              submitted to EcoNex. Reloading or leaving the form clears that demonstration
+              information.
+            </p>
+            <h2>Image attachments</h2>
+            <p>
+              Images selected in the booking demonstration are previewed on your device. They are
+              not uploaded to EcoNex or stored by this website’s booking form.
+            </p>
+            <h2>Theme preference</h2>
+            <p>
+              This website uses browser storage to remember your light or dark theme preference. The
+              preference does not contain your name, contact details or service enquiry.
+            </p>
+            <h2>External services and links</h2>
+            <p>
+              Fonts and website images may be loaded from external hosting services. Opening
+              WhatsApp or Google Maps leaves this website and is subject to those services’ own
+              privacy policies. A phone link asks your device to initiate a call.
+            </p>
+            <h2>Before live enquiries are enabled</h2>
+            <p>
+              The owner should approve a final privacy policy explaining any future collection,
+              delivery, retention and deletion of enquiry information. No real enquiry delivery is
+              currently enabled.
+            </p>
+            <h2>Contact</h2>
+            <p>
+              EcoNex Air Systems — Kandy Road, Colombo. Phone:{" "}
+              <a href="tel:+14164538380"> +1 (416) 453-8380</a>. An official privacy email address
+              is awaiting confirmation.
+            </p>
+          </LegalReading>
         </div>
       </section>
     </>

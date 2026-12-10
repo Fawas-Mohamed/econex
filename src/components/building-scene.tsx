@@ -729,6 +729,8 @@ function CameraRig({
   exploded,
   floor,
   zoom,
+  scrollDriven,
+  autoRotate,
   onSettled,
   onSceneError,
 }: {
@@ -738,10 +740,13 @@ function CameraRig({
   exploded: boolean;
   floor: FloorSelection;
   zoom: number;
+  scrollDriven?: boolean;
+  autoRotate?: boolean;
   onSettled: (state?: "moving" | "settled") => void;
   onSceneError: (error: unknown) => void;
 }) {
   const controls = useRef<Controls>(null);
+  const [interacted, setInteracted] = useState(false);
   const { camera, invalidate, gl, scene } = useThree();
   const destination = useRef(new Vector3(...OVERVIEW_CAMERA));
   const target = useRef(new Vector3(...OVERVIEW_TARGET));
@@ -828,7 +833,7 @@ function CameraRig({
       ref={controls}
       makeDefault
       enablePan={false}
-      enableZoom
+      enableZoom={!scrollDriven}
       enableDamping
       dampingFactor={0.15}
       minDistance={6}
@@ -836,7 +841,10 @@ function CameraRig({
       minPolarAngle={0.35}
       maxPolarAngle={1.48}
       zoomSpeed={0.4}
+      autoRotate={autoRotate && !interacted && !reduced.current}
+      autoRotateSpeed={0.35}
       onStart={() => {
+        setInteracted(true);
         moving.current = false;
         settle.current();
       }}
@@ -889,6 +897,8 @@ export default function BuildingScene({
   zoom,
   view,
   reset,
+  scrollDriven,
+  autoRotate = false,
   onSceneError,
 }: {
   selected: SystemId | "";
@@ -900,6 +910,8 @@ export default function BuildingScene({
   zoom: number;
   view: "overview" | "focus";
   reset: number;
+  scrollDriven?: boolean;
+  autoRotate?: boolean;
   onSceneError: (error: unknown) => void;
 }) {
   const colors = useThemeColors();
@@ -911,7 +923,7 @@ export default function BuildingScene({
       data-testid="building-scene"
       ref={wrapper}
       data-camera-state="moving"
-      onWheelCapture={(event) => event.stopPropagation()}
+      onWheelCapture={scrollDriven ? undefined : (event) => event.stopPropagation()}
     >
       <Canvas
         frameloop="demand"
@@ -933,6 +945,8 @@ export default function BuildingScene({
             exploded={exploded}
             floor={floor}
             zoom={zoom}
+            scrollDriven={scrollDriven}
+            autoRotate={autoRotate}
             onSceneError={onSceneError}
             onSettled={(state = "settled") =>
               wrapper.current?.setAttribute("data-camera-state", state)

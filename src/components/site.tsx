@@ -1,8 +1,17 @@
 import { Link, useRouterState, useHydrated } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type PointerEvent,
+  type ReactElement,
+} from "react";
 import {
   ArrowUpRight,
-  ArrowRight,
   Sun,
   Moon,
   Menu,
@@ -15,6 +24,8 @@ import {
   Building2,
 } from "lucide-react";
 import { images, services, faqs, type Service } from "../data/content";
+import { Reveal, RevealGroup, useCountUp, useReveal } from "./reveal";
+import { TimelineRail, TiltCard } from "./motion-blocks";
 function BrandMark() {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -60,7 +71,9 @@ export function ThemeToggle() {
         document.documentElement.classList.toggle("dark", next);
         try {
           localStorage.setItem("econex-theme", next ? "dark" : "light");
-        } catch {}
+        } catch {
+          // Theme storage can be unavailable in privacy-restricted contexts.
+        }
       }}
     >
       {dark ? <Sun size={18} /> : <Moon size={18} />}
@@ -80,24 +93,60 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [mega, setMega] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const lastScrollRef = useRef(0);
+  const frameRef = useRef<number | null>(null);
   const path = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     setOpen(false);
     setMega(false);
   }, [path]);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 35);
+    const header = headerRef.current;
+    const update = () => {
+      const current = window.scrollY;
+      const previous = lastScrollRef.current;
+      const headerHasFocus = headerRef.current?.contains(document.activeElement) ?? false;
+
+      setScrolled(current > 35);
+      if (open || mega || headerHasFocus || current <= 400) {
+        setHidden(false);
+      } else if (current > previous) {
+        setHidden(true);
+      } else if (current < previous) {
+        setHidden(false);
+      }
+      lastScrollRef.current = current;
+    };
+    const schedule = () => {
+      if (frameRef.current !== null) return;
+      frameRef.current = window.requestAnimationFrame(() => {
+        frameRef.current = null;
+        update();
+      });
+    };
+    const showForFocus = () => setHidden(false);
+
+    lastScrollRef.current = window.scrollY;
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
+    window.addEventListener("scroll", schedule, { passive: true });
+    header?.addEventListener("focusin", showForFocus);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      header?.removeEventListener("focusin", showForFocus);
+      if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    };
+  }, [mega, open]);
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <ScrollProgress />
       <header
-        className={`site-header ${scrolled ? "scrolled" : ""} ${path === "/" ? "home-header" : ""}`}
+        ref={headerRef}
+        className={`site-header ${scrolled ? "scrolled" : ""} ${hidden ? "header-hidden" : ""} ${path === "/" ? "home-header" : ""}`}
       >
         <div className="nav-inner">
           <Link to="/" aria-label="EcoNex Air Systems home" className="logo-wrap">
@@ -171,6 +220,49 @@ export function Navbar() {
         )}
       </header>
     </>
+  );
+}
+
+function ScrollProgress() {
+  const barRef = useRef<HTMLDivElement>(null);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      const bar = barRef.current;
+      if (!bar) return;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const available = Math.max(0, scrollHeight - window.innerHeight);
+      const progress = available > 0 ? Math.min(1, Math.max(0, window.scrollY / available)) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+      bar.style.opacity = progress > 0 ? "1" : "0";
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [path]);
+
+  return (
+    <div
+      ref={barRef}
+      className="scroll-progress"
+      aria-hidden="true"
+      style={{ opacity: 0, transform: "scaleX(0)" }}
+    />
   );
 }
 export function Footer() {
@@ -337,56 +429,99 @@ export function SectionHeading({
   return (
     <div className="section-heading">
       <div>
-        <Eyebrow>{label}</Eyebrow>
-        <h2>{title}</h2>
-        {description && <p>{description}</p>}
+        <RevealGroup>
+          <Reveal variant="up" rootMargin="0px 0px 15% 0px">
+            <Eyebrow>{label}</Eyebrow>
+          </Reveal>
+          <Reveal as="h2" variant="up" rootMargin="0px 0px 15% 0px">
+            {title}
+          </Reveal>
+          {description && (
+            <Reveal as="p" variant="up" rootMargin="0px 0px 15% 0px">
+              {description}
+            </Reveal>
+          )}
+        </RevealGroup>
       </div>
       {children}
     </div>
   );
 }
-export function ServiceCard({ service: s, index = 0 }: { service: Service; index?: number }) {
+export function ServiceCard({
+  service: s,
+  index = 0,
+  style,
+}: {
+  service: Service;
+  index?: number;
+  style?: CSSProperties;
+}) {
   return (
-    <Link
-      className={`service-card service-card-${index}`}
-      to="/services/$slug"
-      params={{ slug: s.slug }}
-    >
-      <div className="service-image">
-        <img
-          src={s.image}
-          alt={s.title + " service illustration"}
-          loading="lazy"
-          width="800"
-          height="600"
-        />
-        <span className="service-number">{s.number}</span>
-        <span className="service-icon">
-          <s.icon size={23} />
-        </span>
-      </div>
-      <div className="service-card-text">
-        <div>
-          <h3>{s.title}</h3>
-          <p>{s.short}</p>
+    <Reveal id={`service-${s.slug}`} as="div" variant="up" style={style}>
+      <TiltCard
+        as={Link}
+        className={`service-card service-card-${index}`}
+        to="/services/$slug"
+        params={{ slug: s.slug }}
+      >
+        <div className="service-image">
+          <img
+            src={s.image}
+            alt={s.title + " service illustration"}
+            loading="lazy"
+            width="800"
+            height="600"
+          />
+          <span className="service-number">{s.number}</span>
+          <span className="service-icon">
+            <s.icon size={23} />
+          </span>
         </div>
-        <span className="arrow-circle">
-          <ArrowUpRight size={20} />
-        </span>
-      </div>
-    </Link>
+        <div className="service-card-text">
+          <div>
+            <h3>{s.title}</h3>
+            <p>{s.short}</p>
+          </div>
+          <span className="arrow-circle">
+            <ArrowUpRight size={20} />
+          </span>
+        </div>
+      </TiltCard>
+    </Reveal>
   );
 }
 export function ServiceGrid({ items = services }: { items?: Service[] }) {
   return (
     <div className="service-grid">
-      {items.map((s, i) => (
-        <ServiceCard service={s} index={i} key={s.slug} />
-      ))}
+      <RevealGroup>
+        {items.map((s, i) => (
+          <ServiceCard service={s} index={i} key={s.slug} />
+        ))}
+      </RevealGroup>
     </div>
   );
 }
 export function FinalCTA() {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const handleMagneticMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = rowRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    rowRef.current?.querySelectorAll<HTMLElement>(".button").forEach((button) => {
+      const buttonRect = button.getBoundingClientRect();
+      const x = event.clientX - (buttonRect.left + buttonRect.width / 2);
+      const y = event.clientY - (buttonRect.top + buttonRect.height / 2);
+      const distance = Math.hypot(x, y);
+      if (distance < 90) {
+        button.style.transform = `translate(${x * 0.12}px, ${y * 0.12}px)`;
+      }
+    });
+  };
+  const resetMagnetic = () => {
+    rowRef.current?.querySelectorAll<HTMLElement>(".button").forEach((button) => {
+      button.style.transform = "";
+    });
+  };
   return (
     <section className="final-cta">
       <img
@@ -409,7 +544,12 @@ export function FinalCTA() {
           From everyday maintenance to professional engineering solutions.
           <br className="desktop-break" /> Let’s find the right way forward for your space.
         </p>
-        <div className="button-row">
+        <div
+          ref={rowRef}
+          className="button-row"
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={resetMagnetic}
+        >
           <Link to="/book-service" className="button">
             Book a Service <ArrowUpRight size={18} />
           </Link>
@@ -427,33 +567,171 @@ export function PageHero({
   title,
   description,
   image,
+  actions,
+  stats,
+  scrollCue = false,
+  heroBadge,
+  watermark,
 }: {
   label: string;
   title: ReactNode;
   description: string;
   image?: string;
+  actions?: ReactNode;
+  stats?: ReactNode;
+  scrollCue?: boolean;
+  heroBadge?: ReactNode;
+  watermark?: ReactNode;
 }) {
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const section = path === "/" ? "Home" : (path.split("/").filter(Boolean)[0] ?? "Home");
+  const pageName = label
+    .replace(
+      /^(ABOUT|OUR|PREVENTIVE|INDUSTRIES|CONTACT|WEBSITE|PROJECTS|FREQUENTLY|REQUEST|PREPARE|BOOK)/i,
+      "",
+    )
+    .trim();
+  const heroRef = useRef<HTMLElement>(null);
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = heroRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    heroRef.current?.style.setProperty(
+      "--hero-x",
+      `${((event.clientX - rect.left) / rect.width) * 12 - 6}px`,
+    );
+    heroRef.current?.style.setProperty(
+      "--hero-y",
+      `${((event.clientY - rect.top) / rect.height) * 12 - 6}px`,
+    );
+  };
+
   return (
-    <section className={`page-hero ${image ? "with-image" : ""}`}>
-      {image && <img src={image} alt="" width="1792" height="1008" fetchPriority="high" />}
+    <section
+      ref={heroRef}
+      className={`page-hero ${image ? "with-image" : ""}`}
+      onPointerMove={handlePointerMove}
+    >
+      {image && (
+        <img
+          className="page-hero-image"
+          src={image}
+          alt=""
+          width="1792"
+          height="1008"
+          fetchPriority="high"
+          decoding="async"
+        />
+      )}
+      {watermark && <span className="page-hero-watermark">{watermark}</span>}
       <div className="container">
         <Eyebrow>{label}</Eyebrow>
-        <h1>{title}</h1>
-        <p>{description}</p>
+        <h1>
+          <HeroTitle>{title}</HeroTitle>
+        </h1>
+        <p className="page-hero-description">{description}</p>
+        {actions && <div className="page-hero-actions">{actions}</div>}
+        {stats && <div className="page-hero-stats">{stats}</div>}
+        {heroBadge && <div className="page-hero-badge">{heroBadge}</div>}
+        <div className="page-hero-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span>/</span>
+          <span>{section === "Home" ? "Home" : section.replace(/-/g, " ")}</span>
+          {pageName && (
+            <>
+              <span>/</span>
+              <span>{pageName}</span>
+            </>
+          )}
+        </div>
       </div>
+      {scrollCue && (
+        <button
+          type="button"
+          className="page-hero-scroll-cue"
+          aria-label="Scroll to content"
+          onClick={() =>
+            window.scrollTo({
+              top: window.innerHeight,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth",
+            })
+          }
+        />
+      )}
     </section>
   );
 }
-export function FAQList({ items = faqs }: { items?: typeof faqs }) {
+
+function HeroTitle({ children }: { children: ReactNode }) {
+  let wordIndex = 0;
+  const reveal = (node: ReactNode): ReactNode => {
+    if (typeof node === "string") {
+      return node
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => {
+          const index = wordIndex++;
+          return (
+            <span className="hero-word" key={`${word}-${index}`}>
+              <span style={{ "--word-index": index } as CSSProperties}>{word}</span>
+            </span>
+          );
+        });
+    }
+    if (Array.isArray(node)) return node.map(reveal);
+    if (isValidElement(node)) {
+      const element = node as ReactElement<{ children?: ReactNode }>;
+      return cloneElement(element, undefined, reveal(element.props.children));
+    }
+    return node;
+  };
+  return <>{reveal(children)}</>;
+}
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query.trim()) return <>{text}</>;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.toLowerCase() === query.toLowerCase() ? <mark key={index}>{part}</mark> : part,
+      )}
+    </>
+  );
+}
+
+export function FAQList({ items = faqs, query = "" }: { items?: typeof faqs; query?: string }) {
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="faq-list">
       {items.map((f) => (
-        <details key={f.q}>
-          <summary>
-            {f.q}
+        <details
+          key={f.q}
+          open={open === f.q}
+          onToggle={(event) => {
+            if (event.currentTarget.open) setOpen(f.q);
+          }}
+        >
+          <summary
+            onClick={(event) => {
+              event.preventDefault();
+              setOpen((current) => (current === f.q ? null : f.q));
+            }}
+          >
+            <span>
+              <Highlight text={f.q} query={query} />
+              <small className="faq-category">{f.category}</small>
+            </span>
             <span>+</span>
           </summary>
-          <p>{f.a}</p>
+          <div className="faq-answer">
+            <p>
+              <Highlight text={f.a} query={query} />
+            </p>
+          </div>
         </details>
       ))}
     </div>
@@ -461,46 +739,100 @@ export function FAQList({ items = faqs }: { items?: typeof faqs }) {
 }
 export function Process() {
   return (
-    <div className="process-grid">
-      {[
-        ["Understand", "We listen to your needs and understand your space."],
-        ["Inspect", "We review the system and identify the work required."],
-        ["Plan", "We consider an appropriate solution for your requirements."],
-        ["Execute", "We carry out the agreed work with care and attention."],
-        ["Quality check", "We review the work and communicate the result."],
-        ["Ongoing care", "We help you consider the next steps for your systems."],
-      ].map(([title, text], i) => (
-        <div key={title}>
-          <span>0{i + 1}</span>
-          <h3>{title}</h3>
-          <p>{text}</p>
-          <ArrowRight size={20} />
-        </div>
-      ))}
-    </div>
+    <TimelineRail
+      items={[
+        { title: "Understand", text: "We listen to your needs and understand your space." },
+        { title: "Inspect", text: "We review the system and identify the work required." },
+        { title: "Plan", text: "We consider an appropriate solution for your requirements." },
+        { title: "Execute", text: "We carry out the agreed work with care and attention." },
+        { title: "Quality check", text: "We review the work and communicate the result." },
+        { title: "Ongoing care", text: "We help you consider the next steps for your systems." },
+      ]}
+    />
   );
 }
 export function TrustBar() {
+  const [countStarted, setCountStarted] = useState(false);
+  const trustRef = useReveal<HTMLElement>({ onReveal: () => setCountStarted(true) });
+  const count = useCountUp(services.length, { start: countStarted });
+
+  useEffect(() => {
+    const section = trustRef.current;
+    if (!section) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      section.classList.add("is-inview");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        section.classList.toggle("is-inview", entry?.isIntersecting ?? false);
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [trustRef]);
+
   return (
-    <section className="trust-bar">
+    <section ref={trustRef} className="trust-bar">
       <div className="container">
-        {[
-          [ShieldCheck, "Professional expertise", "A considered approach"],
-          [Wrench, "Complete building care", "Eight connected services"],
-          [Building2, "Residential & commercial", "Solutions for your space"],
-          [MapPin, "Sri Lankan business", "Locally focused expertise"],
-        ].map(([Icon, title, sub]) => {
-          const I = Icon as typeof ShieldCheck;
-          return (
-            <div key={String(title)}>
-              <I size={25} />
-              <span>
-                <strong>{String(title)}</strong>
-                <small>{String(sub)}</small>
-              </span>
-            </div>
-          );
-        })}
+        <div className="trust-grid">
+          <RevealGroup>
+            {[
+              [ShieldCheck, "Professional expertise", "A considered approach", false, "shield"],
+              [Wrench, "Complete building care", "connected services", true, "wrench"],
+              [
+                Building2,
+                "Residential & commercial",
+                "Solutions for your space",
+                false,
+                "building",
+              ],
+              [MapPin, "Sri Lankan business", "Locally focused expertise", false, "pin"],
+            ].map(([Icon, title, sub, isCount, iconKind]) => {
+              const I = Icon as typeof ShieldCheck;
+              return (
+                <Reveal
+                  as="div"
+                  variant="up"
+                  className="trust-item"
+                  tabIndex={0}
+                  key={String(title)}
+                >
+                  <span className={`trust-icon-chip trust-icon-${iconKind}`}>
+                    <I className="trust-icon" size={25} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>
+                      {title === "Residential & commercial" ? (
+                        <>Residential&nbsp;&amp; commercial</>
+                      ) : (
+                        String(title)
+                      )}
+                    </strong>
+                    <small>
+                      {isCount ? (
+                        <>
+                          <span
+                            className="trust-count"
+                            aria-label={`${services.length} connected services`}
+                          >
+                            <span aria-hidden="true">{count}</span>
+                          </span>{" "}
+                          {String(sub)}
+                        </>
+                      ) : (
+                        String(sub)
+                      )}
+                    </small>
+                  </span>
+                </Reveal>
+              );
+            })}
+          </RevealGroup>
+        </div>
       </div>
     </section>
   );

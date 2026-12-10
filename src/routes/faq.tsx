@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
+import { useState } from "react";
 import { faqs, pageHead } from "../data/content";
 import { PageHero, FAQList, FinalCTA } from "../components/site";
+import { FilterPill } from "../components/motion-blocks";
+import { filterFaqItems } from "../lib/faq";
 export const Route = createFileRoute("/faq")({
   validateSearch: z.object({
     category: z.string().catch("All questions").default("All questions"),
@@ -14,10 +17,12 @@ export const Route = createFileRoute("/faq")({
   component: FAQs,
 });
 function FAQs() {
+  const [search, setSearch] = useState("");
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
   const options = ["All questions", ...new Set(faqs.map((x) => x.category))];
   const selected = options.includes(category) ? category : "All questions";
+  const filtered = filterFaqItems(faqs, selected, search);
   return (
     <>
       <PageHero
@@ -33,21 +38,31 @@ function FAQs() {
       />
       <section className="section">
         <div className="container legal-content">
-          <div className="filters" aria-label="Filter questions">
-            {options.map((o) => (
-              <button
-                key={o}
-                className={selected === o ? "active" : ""}
-                aria-pressed={selected === o}
-                onClick={() => navigate({ to: ".", search: (p) => ({ ...p, category: o }) })}
-              >
-                {o}
-              </button>
-            ))}
-          </div>
-          <FAQList
-            items={faqs.filter((x) => selected === "All questions" || x.category === selected)}
+          <FilterPill
+            options={options}
+            selected={selected}
+            label="Filter questions"
+            onSelect={(option) =>
+              navigate({ to: ".", search: (p) => ({ ...p, category: option }) })
+            }
           />
+          <label className="faq-search">
+            <span>Search questions</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+              placeholder="Search by question or answer"
+            />
+          </label>
+          {filtered.length ? (
+            <FAQList items={filtered} query={search} />
+          ) : (
+            <div className="empty-state">
+              <h2>No questions match your search.</h2>
+              <p>Try a different phrase or category.</p>
+            </div>
+          )}
           <p className="section-intro">
             Still have a question?{" "}
             <Link to="/contact" className="text-link">

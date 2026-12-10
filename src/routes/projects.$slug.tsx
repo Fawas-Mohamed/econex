@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
-import { Check, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { projects, pageHead } from "../data/content";
 import { PageHero, FinalCTA } from "../components/site";
+import { TimelineRail } from "../components/motion-blocks";
 export const Route = createFileRoute("/projects/$slug")({
   loader: ({ params }) => {
     const p = projects.find((x) => x.slug === params.slug);
@@ -35,6 +36,9 @@ export const Route = createFileRoute("/projects/$slug")({
 });
 function Detail() {
   const p = Route.useLoaderData();
+  const index = projects.findIndex((project) => project.slug === p.slug);
+  const previous = projects[(index - 1 + projects.length) % projects.length]!;
+  const next = projects[(index + 1) % projects.length]!;
   return (
     <>
       <PageHero
@@ -42,6 +46,7 @@ function Detail() {
         title={p.title}
         description={p.description}
         image={p.image}
+        scrollCue
       />
       <section className="section">
         <div className="container">
@@ -61,28 +66,46 @@ function Detail() {
                 {p.description} The following points show what a requirement assessment could
                 consider, rather than a verified record of completed work.
               </p>
-              <ul className="check-list">
-                {p.scope.map((x) => (
-                  <li key={x}>
-                    <Check size={18} />
-                    {x}
-                  </li>
-                ))}
-              </ul>
+              <h3>What an assessment could consider</h3>
+              <TimelineRail
+                items={p.scope.map((scope, scopeIndex) => ({
+                  title: `Assessment point ${String(scopeIndex + 1).padStart(2, "0")}`,
+                  text: scope,
+                }))}
+              />
               <Link to="/request-quote" className="button">
                 Discuss a similar requirement <ArrowUpRight size={18} />
               </Link>
             </div>
-            <img
-              src={p.image}
-              alt={p.title + " concept"}
-              width="1024"
-              height="768"
-              loading="lazy"
-            />
+            <div className="parallax-frame">
+              <img
+                src={p.image}
+                alt={p.title + " concept"}
+                width="1024"
+                height="768"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
         </div>
       </section>
+      <nav className="service-pagination container" aria-label="Previous and next projects">
+        <Link to="/projects/$slug" params={{ slug: previous.slug }}>
+          <ArrowLeft size={19} />
+          <span>
+            <small>Previous</small>
+            {previous.title}
+          </span>
+        </Link>
+        <Link to="/projects/$slug" params={{ slug: next.slug }}>
+          <span>
+            <small>Next</small>
+            {next.title}
+          </span>
+          <ArrowRight size={19} />
+        </Link>
+      </nav>
       <FinalCTA />
     </>
   );

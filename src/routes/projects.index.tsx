@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ArrowUpRight } from "lucide-react";
 import { projects, pageHead } from "../data/content";
 import { PageHero, FinalCTA } from "../components/site";
+import { FilterPill, TiltCard } from "../components/motion-blocks";
 export const Route = createFileRoute("/projects/")({
   validateSearch: z.object({
     category: z.string().catch("All spaces").default("All spaces"),
@@ -19,6 +20,9 @@ function Projects() {
   const navigate = Route.useNavigate();
   const options = ["All spaces", "Residential", "Commercial"];
   const selected = options.includes(category) ? category : "All spaces";
+  const filtered = projects.filter(
+    (project) => selected === "All spaces" || project.property === selected,
+  );
   return (
     <>
       <PageHero
@@ -38,45 +42,56 @@ function Projects() {
             Illustrative concepts only. Official project photographs, client details, outcomes and
             testimonials await approval.
           </div>
-          <div className="filters" aria-label="Filter projects">
-            {options.map((o) => (
-              <button
-                key={o}
-                className={selected === o ? "active" : ""}
-                aria-pressed={selected === o}
-                onClick={() => navigate({ to: ".", search: (p) => ({ ...p, category: o }) })}
+          <FilterPill
+            options={options}
+            selected={selected}
+            label="Filter projects"
+            onSelect={(option) =>
+              navigate({ to: ".", search: (p) => ({ ...p, category: option }) })
+            }
+          />
+          <div className="project-grid">
+            {filtered.map((p) => (
+              <TiltCard
+                key={p.slug}
+                as={Link}
+                to="/projects/$slug"
+                params={{ slug: p.slug }}
+                className="project-card"
               >
-                {o}
-              </button>
+                <img
+                  src={p.image}
+                  alt={p.title + " illustrative concept"}
+                  width="1024"
+                  height="768"
+                  loading="lazy"
+                />
+                <div>
+                  <span className="technical-label">{p.property} / ILLUSTRATIVE CONCEPT</span>
+                  <h3>
+                    {p.title}
+                    <ArrowUpRight size={23} />
+                  </h3>
+                  <p>{p.category}</p>
+                  <span className="project-hover-copy">{p.scope[0]}</span>
+                </div>
+              </TiltCard>
             ))}
           </div>
-          <div className="project-grid">
-            {projects
-              .filter((p) => selected === "All spaces" || p.property === selected)
-              .map((p) => (
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: p.slug }}
-                  className="project-card"
-                  key={p.slug}
-                >
-                  <img
-                    src={p.image}
-                    alt={p.title + " illustrative concept"}
-                    width="1024"
-                    height="768"
-                    loading="lazy"
-                  />
-                  <div>
-                    <span className="technical-label">{p.property} / ILLUSTRATIVE CONCEPT</span>
-                    <h3>
-                      {p.title}
-                      <ArrowUpRight size={23} />
-                    </h3>
-                    <p>{p.category}</p>
-                  </div>
-                </Link>
-              ))}
+          {!filtered.length && (
+            <div className="empty-state">
+              <h2>No illustrative concepts in this filter.</h2>
+              <p>Try another property type to explore the available scenarios.</p>
+            </div>
+          )}
+          <div className="imagine-project-strip">
+            <div>
+              <span>IMAGINE YOUR PROJECT</span>
+              <h2>Start with your requirements.</h2>
+            </div>
+            <Link to="/request-quote" className="button">
+              Prepare a quote request <ArrowUpRight size={18} />
+            </Link>
           </div>
         </div>
       </section>

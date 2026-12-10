@@ -6,6 +6,7 @@ import { services, districts } from "../data/content";
 export function EnquiryForm({ quote = false }: { quote?: boolean }) {
   const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [messageLength, setMessageLength] = useState(0);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -96,7 +97,8 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
         {error("email")}
       </label>
       {quote && (
-        <>
+        <fieldset className="form-fieldset">
+          <legend>Project context</legend>
           <label className="field">
             Company name (optional)
             <input name="company" maxLength={100} />
@@ -124,7 +126,7 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
               {error("district")}
             </label>
           </div>
-        </>
+        </fieldset>
       )}
       <label className="field">
         Service required
@@ -140,25 +142,28 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
         {error("service")}
       </label>
       {quote && (
-        <div className="form-grid">
-          <label className="field">
-            Budget (optional)
-            <select name="budget">
-              <option value="">Prefer to discuss</option>
-              <option>Assessment required</option>
-              <option>Budget already allocated</option>
-            </select>
-          </label>
-          <label className="field">
-            Preferred timing (optional)
-            <select name="timing">
-              <option value="">Flexible</option>
-              <option>As soon as practical</option>
-              <option>Within a month</option>
-              <option>Planning a future project</option>
-            </select>
-          </label>
-        </div>
+        <fieldset className="form-fieldset">
+          <legend>Timing and budget</legend>
+          <div className="form-grid">
+            <label className="field">
+              Budget (optional)
+              <select name="budget">
+                <option value="">Prefer to discuss</option>
+                <option>Assessment required</option>
+                <option>Budget already allocated</option>
+              </select>
+            </label>
+            <label className="field">
+              Preferred timing (optional)
+              <select name="timing">
+                <option value="">Flexible</option>
+                <option>As soon as practical</option>
+                <option>Within a month</option>
+                <option>Planning a future project</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
       )}
       <label className="field">
         {quote ? "Project details" : "Your message"}
@@ -168,7 +173,11 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
           placeholder="Describe your property and the support you need…"
           aria-invalid={!!errors["message"]}
           required
+          onChange={(event) => setMessageLength(event.currentTarget.value.length)}
         />
+        <span className="character-counter" aria-live="polite">
+          {messageLength} / 2000
+        </span>
         {error("message")}
       </label>
       <label className="form-checkbox">

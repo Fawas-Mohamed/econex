@@ -1,10 +1,16 @@
 import logo from "../assets/econex-logo.png.asset.json";
 import architecture from "../assets/hero-building.png";
-import hvac from "../assets/svc-hvac.png";
-import electrical from "../assets/svc-electrical.png";
-import maintenance from "../assets/svc-building-maintenance.png";
-import why from "../assets/why-econex.png";
-import residential from "../assets/residential.png";
+import hvac from "../assets/svc-hvac.webp";
+import plumbing from "../assets/svc-plumbing.webp";
+import electrical from "../assets/svc-electrical.webp";
+import maintenance from "../assets/svc-building-maintenance.webp";
+import ventilation from "../assets/svc-ventilation.webp";
+import refrigeration from "../assets/svc-refrigeration.webp";
+import installationRepair from "../assets/svc-installation-repair.webp";
+import otherServices from "../assets/svc-other.webp";
+import why from "../assets/why-econex.webp";
+import expertise from "../assets/expertise.webp";
+import residential from "../assets/residential.webp";
 import villa from "../assets/proj-villa.png";
 import {
   AirVent,
@@ -34,7 +40,7 @@ export const services = [
     short: "Comfort, perfectly engineered.",
     description:
       "Create a comfortable indoor environment with air conditioning installation, diagnostics, repairs and preventive care.",
-    image: images.hvac,
+    image: hvac,
     icon: AirVent,
     category: "Comfort",
     features: [
@@ -58,7 +64,7 @@ export const services = [
     short: "Reliable flow. Everyday peace of mind.",
     description:
       "Practical solutions for water supply, drainage and plumbing systems in homes and commercial properties.",
-    image: images.maintenance,
+    image: plumbing,
     icon: Droplets,
     category: "Essential systems",
     features: [
@@ -77,7 +83,7 @@ export const services = [
     short: "Powering safer, better spaces.",
     description:
       "Thoughtful electrical installation, fault finding and maintenance for the systems your property relies on.",
-    image: images.electrical,
+    image: electrical,
     icon: Zap,
     category: "Essential systems",
     features: [
@@ -96,7 +102,7 @@ export const services = [
     short: "Complete care for your property.",
     description:
       "Coordinated building care that brings your property’s essential maintenance requirements together.",
-    image: images.maintenance,
+    image: maintenance,
     icon: Building2,
     category: "Property care",
     features: [
@@ -119,7 +125,7 @@ export const services = [
     short: "Better air. Better environments.",
     description:
       "Ventilation installation and maintenance that helps your spaces breathe, from domestic rooms to commercial facilities.",
-    image: images.maintenance,
+    image: ventilation,
     icon: Wind,
     category: "Comfort",
     features: [
@@ -138,7 +144,7 @@ export const services = [
     short: "Keeping the right temperature.",
     description:
       "Installation, inspection and repair support for refrigeration equipment in residential and commercial settings.",
-    image: images.why,
+    image: refrigeration,
     icon: Snowflake,
     category: "Comfort",
     features: [
@@ -161,7 +167,7 @@ export const services = [
     short: "Set up right. Put right.",
     description:
       "Professional support for new equipment installations and repairs to existing building systems.",
-    image: images.hvac,
+    image: installationRepair,
     icon: Wrench,
     category: "Property care",
     features: [
@@ -184,7 +190,7 @@ export const services = [
     short: "Your requirement. Our attention.",
     description:
       "Have a property requirement that does not fit a category? Describe it so the appropriate next steps can be discussed.",
-    image: images.electrical,
+    image: otherServices,
     icon: Settings2,
     category: "Property care",
     features: [
@@ -202,6 +208,54 @@ export const services = [
   },
 ];
 export type Service = (typeof services)[number];
+
+export const whyPoints = [
+  {
+    id: "professional-expertise",
+    number: "01",
+    title: "Professional expertise",
+    // Placeholder copy awaiting owner approval.
+    description: "A considered, knowledgeable approach to every property.",
+    image: expertise,
+    accent: "#00cbb0",
+  },
+  {
+    id: "practical-solutions",
+    number: "02",
+    title: "Reliable, practical solutions",
+    // Placeholder copy awaiting owner approval.
+    description: "Practical ideas shaped around the requirements of your space.",
+    image: installationRepair,
+    accent: "#f4bc58",
+  },
+  {
+    id: "quality-workmanship",
+    number: "03",
+    title: "Quality workmanship",
+    // Placeholder copy awaiting owner approval.
+    description: "Careful work with attention to the details that matter.",
+    image: why,
+    accent: "#4ca9ed",
+  },
+  {
+    id: "customer-focused-service",
+    number: "04",
+    title: "Customer-focused service",
+    // Placeholder copy awaiting owner approval.
+    description: "Clear communication and thoughtful support throughout.",
+    image: residential,
+    accent: "#ae95ed",
+  },
+  {
+    id: "complete-building-care",
+    number: "05",
+    title: "Complete building care",
+    // Placeholder copy awaiting owner approval.
+    description: "A connected perspective across your property’s essential systems.",
+    image: maintenance,
+    accent: "#8acfc0",
+  },
+] as const;
 export const projects = [
   {
     slug: "tropical-villa",
@@ -246,6 +300,14 @@ export const projects = [
     ],
   },
 ];
+export const industryServices = {
+  "Homes & apartments": ["hvac-air-conditioning", "plumbing", "electrical"],
+  "Offices & workplaces": ["hvac-air-conditioning", "ventilation"],
+  "Retail & commercial": ["electrical", "hvac-air-conditioning"],
+  "Hospitality properties": ["hvac-air-conditioning", "plumbing", "electrical"],
+  "Facilities & warehouses": ["building-maintenance", "electrical"],
+  "Food & beverage spaces": ["refrigeration", "ventilation"],
+} as const;
 export const faqs = [
   {
     category: "General",

@@ -1,19 +1,20 @@
-import { lazy, Suspense, useCallback, useEffect, useState, Component, type ReactNode } from "react";
-import { ClientOnly, Link } from "@tanstack/react-router";
 import {
-  ArrowUpRight,
-  Building2,
-  Check,
-  Eye,
-  Focus,
-  Layers,
-  RotateCcw,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  Component,
+  type ReactNode,
+} from "react";
+import { ClientOnly, Link } from "@tanstack/react-router";
+import { ArrowUpRight, Building2, Check, Eye, Focus, Layers, RotateCcw } from "lucide-react";
 import buildingCutaway from "../assets/building-cutaway.png";
 import type { FloorSelection, SystemId } from "../lib/building-systems";
 import { explorerChapters, type ExplorerChapter } from "../lib/explorer-chapters";
+import { useScrollSteps } from "../hooks/use-scroll-steps";
+import { webglAvailable } from "../lib/webgl";
 
 const Scene = lazy(() => import("./building-scene"));
 
@@ -37,29 +38,22 @@ class SceneBoundary extends Component<
   }
 }
 
-function webglAvailable() {
-  try {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
-    if (!context) return false;
-    context.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function ServiceNavigation({
   selected,
+  progress,
   onSelect,
 }: {
   selected: string | null;
+  progress: number;
   onSelect: (chapter: ExplorerChapter) => void;
 }) {
   return (
     <nav className="explorer-service-nav" aria-label="Explore building systems">
       <p className="explorer-nav-label">Explore the systems</p>
       <div className="explorer-service-list">
+        <span className="explorer-progress-rail" aria-hidden="true">
+          <span className="explorer-progress-fill" style={{ transform: `scaleY(${progress})` }} />
+        </span>
         {explorerChapters.map((chapter) => {
           const Icon = chapter.icon;
           return (
@@ -81,9 +75,18 @@ function ServiceNavigation({
   );
 }
 
-function SystemInformationPanel({ chapter }: { chapter: ExplorerChapter | null }) {
+function SystemInformationPanel({
+  chapter,
+  step,
+}: {
+  chapter: ExplorerChapter | null;
+  step: number;
+}) {
   return (
     <aside className="explorer-info-panel" aria-live="polite">
+      <span className="sr-only" role="status">
+        Step {step} of 6: {chapter?.label ?? "Overview"}
+      </span>
       {chapter ? (
         <>
           <div className="explorer-info-kicker">
@@ -138,7 +141,7 @@ function SystemInformationPanel({ chapter }: { chapter: ExplorerChapter | null }
   );
 }
 
-function ModelControls({
+export function ModelControls({
   floor,
   onFloorChange,
   exploded,
@@ -148,7 +151,6 @@ function ModelControls({
   isolate,
   onIsolateChange,
   hasSelection,
-  onZoom,
   onReset,
 }: {
   floor: FloorSelection;
@@ -160,17 +162,21 @@ function ModelControls({
   isolate: boolean;
   onIsolateChange: () => void;
   hasSelection: boolean;
-  onZoom: (direction: -1 | 1) => void;
   onReset: () => void;
 }) {
   return (
     <div className="explorer-controls">
-      <button type="button" className="explorer-control-button" onClick={onReset}>
+      <button
+        type="button"
+        className="explorer-control-button"
+        onClick={onReset}
+        title="Explore building"
+      >
         <Building2 size={16} aria-hidden="true" />
-        Explore building
+        <span className="explorer-control-label">Explore building</span>
       </button>
       <label className="explorer-floor-control">
-        <span>Floor</span>
+        <span className="explorer-floor-label">Floor</span>
         <select
           aria-label="Select building floor"
           value={floor}
@@ -194,65 +200,46 @@ function ModelControls({
           <option value="roof">Roof</option>
         </select>
       </label>
-      <div className="explorer-control-group">
-        <button
-          type="button"
-          className="explorer-control-button"
-          aria-pressed={!shell}
-          onClick={onShellChange}
-          title={shell ? "Hide building glazing" : "Show building glazing"}
-        >
-          <Eye size={16} aria-hidden="true" />
-          Glazing
-        </button>
-        <button
-          type="button"
-          className="explorer-control-button"
-          aria-pressed={exploded}
-          onClick={onExplodedChange}
-          title={exploded ? "Bring floors together" : "Separate building floors"}
-        >
-          <Layers size={16} aria-hidden="true" />
-          Separate floors
-        </button>
-        <button
-          type="button"
-          className="explorer-control-button"
-          aria-label="Zoom out"
-          title="Zoom out"
-          onClick={() => onZoom(-1)}
-        >
-          <ZoomOut size={17} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="explorer-control-button"
-          aria-label="Zoom in"
-          title="Zoom in"
-          onClick={() => onZoom(1)}
-        >
-          <ZoomIn size={17} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="explorer-control-button"
-          aria-pressed={isolate}
-          disabled={!hasSelection}
-          onClick={onIsolateChange}
-          title={hasSelection ? "Isolate selected system" : "Select a system to isolate it"}
-        >
-          <Focus size={16} aria-hidden="true" />
-          Isolate system
-        </button>
-        <button
-          type="button"
-          className="explorer-control-button explorer-reset-button"
-          onClick={onReset}
-        >
-          <RotateCcw size={16} aria-hidden="true" />
-          Reset camera
-        </button>
-      </div>
+      <button
+        type="button"
+        className="explorer-control-button"
+        aria-pressed={!shell}
+        onClick={onShellChange}
+        title={shell ? "Hide building glazing" : "Show building glazing"}
+      >
+        <Eye size={16} aria-hidden="true" />
+        <span className="explorer-control-label">Glazing</span>
+      </button>
+      <button
+        type="button"
+        className="explorer-control-button"
+        aria-pressed={exploded}
+        onClick={onExplodedChange}
+        title={exploded ? "Bring floors together" : "Separate building floors"}
+      >
+        <Layers size={16} aria-hidden="true" />
+        <span className="explorer-control-label">Separate floors</span>
+      </button>
+      <button
+        type="button"
+        className="explorer-control-button"
+        aria-pressed={isolate}
+        disabled={!hasSelection}
+        onClick={onIsolateChange}
+        title={hasSelection ? "Isolate selected system" : "Select a system to isolate it"}
+      >
+        <Focus size={16} aria-hidden="true" />
+        <span className="explorer-control-label">Isolate system</span>
+      </button>
+      <button
+        type="button"
+        className="explorer-control-button explorer-reset-button"
+        onClick={onReset}
+        title="Reset camera"
+      >
+        <RotateCcw size={16} aria-hidden="true" />
+        <span className="explorer-control-label">Reset camera</span>
+      </button>
     </div>
   );
 }
@@ -281,6 +268,8 @@ export function BuildingExplorer() {
   const [floor, setFloor] = useState<FloorSelection>("all");
   const [zoom, setZoom] = useState(0);
   const [reset, setReset] = useState(0);
+  const scrollWrapperRef = useRef<HTMLDivElement>(null);
+  const { step, progress } = useScrollSteps(scrollWrapperRef, 7);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 701px)");
@@ -315,63 +304,130 @@ export function BuildingExplorer() {
     setReset((value) => value + 1);
   }, []);
 
+  const scrollToStep = useCallback((nextStep: number) => {
+    const wrapper = scrollWrapperRef.current;
+    if (!wrapper) return;
+
+    const rect = wrapper.getBoundingClientRect();
+    const travel = Math.max(0, rect.height - window.innerHeight);
+    const top = rect.top + window.scrollY + (nextStep / 6) * travel;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (step === 0) {
+      restoreOverview();
+      return;
+    }
+
+    const chapter = explorerChapters[step - 1];
+    if (chapter) {
+      setSelectedChapterId(chapter.id);
+      setZoom(1);
+    }
+  }, [restoreOverview, step]);
+
+  const resetExplorer = useCallback(() => {
+    restoreOverview();
+    scrollToStep(0);
+  }, [restoreOverview, scrollToStep]);
+
+  const skipTour = useCallback(() => {
+    const servicesSection = document.querySelector<HTMLElement>(".services-section");
+    if (!servicesSection) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    servicesSection.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  }, []);
+
   return (
     <div className="building-explorer" data-selected-system={selectedModelSystem}>
-      <div className="explorer-workspace">
-        <ServiceNavigation selected={selectedChapterId} onSelect={selectChapter} />
-        <div className="explorer-visual-column">
-          <div className="building-view explorer-model-frame" data-testid="building-viewer">
-            {canUse3d ? (
-              <ClientOnly fallback={<BuildingFallback />}>
-                <SceneBoundary fallback={<BuildingFallback />} onFailure={() => setCanUse3d(false)}>
-                  <Suspense
-                    fallback={<div className="explorer-loading">Preparing architectural view…</div>}
-                  >
-                    <Scene
-                      selected={selectedModelSystem}
-                      onSelect={selectModelSystem}
-                      exploded={exploded}
-                      isolate={isolate}
-                      shell={shell}
-                      floor={floor}
-                      zoom={zoom}
-                      view={selectedModelSystem ? "focus" : "overview"}
-                      reset={reset}
-                      onSceneError={handleSceneError}
-                    />
-                  </Suspense>
-                </SceneBoundary>
-              </ClientOnly>
-            ) : (
-              <BuildingFallback />
-            )}
-            <div className="explorer-model-overlay">
-              <span>ECONEX / BUILDING SYSTEMS</span>
-              <span>
-                <i />
-                {canUse3d ? "INTERACTIVE 3D" : "ILLUSTRATIVE CUTAWAY"}
-              </span>
+      <div ref={scrollWrapperRef} className="explorer-scroll-wrapper">
+        <div className="explorer-sticky-stage">
+          <div className="explorer-workspace">
+            <ServiceNavigation
+              selected={selectedChapterId}
+              progress={progress}
+              onSelect={(chapter) => {
+                selectChapter(chapter);
+                scrollToStep(explorerChapters.indexOf(chapter) + 1);
+              }}
+            />
+            <div className="explorer-visual-column">
+              <div className="building-view explorer-model-frame" data-testid="building-viewer">
+                {canUse3d ? (
+                  <ClientOnly fallback={<BuildingFallback />}>
+                    <SceneBoundary
+                      fallback={<BuildingFallback />}
+                      onFailure={() => setCanUse3d(false)}
+                    >
+                      <Suspense
+                        fallback={
+                          <div className="explorer-loading">Preparing architectural view…</div>
+                        }
+                      >
+                        <Scene
+                          selected={selectedModelSystem}
+                          onSelect={selectModelSystem}
+                          exploded={exploded}
+                          isolate={isolate}
+                          shell={shell}
+                          floor={floor}
+                          zoom={zoom}
+                          view={selectedModelSystem ? "focus" : "overview"}
+                          reset={reset}
+                          scrollDriven
+                          onSceneError={handleSceneError}
+                        />
+                      </Suspense>
+                    </SceneBoundary>
+                  </ClientOnly>
+                ) : (
+                  <BuildingFallback />
+                )}
+                <div className="explorer-model-overlay">
+                  <span>ECONEX / BUILDING SYSTEMS</span>
+                  <span>
+                    <i />
+                    {canUse3d ? "INTERACTIVE 3D" : "ILLUSTRATIVE CUTAWAY"}
+                  </span>
+                  <span className="explorer-step-counter">
+                    {step === 0 ? "01" : String(step).padStart(2, "0")} / 06
+                  </span>
+                  {step === 0 && <span className="explorer-scroll-hint">Scroll to explore</span>}
+                </div>
+              </div>
+              <ModelControls
+                floor={floor}
+                onFloorChange={setFloor}
+                exploded={exploded}
+                onExplodedChange={() => setExploded((value) => !value)}
+                shell={shell}
+                onShellChange={() => setShell((value) => !value)}
+                isolate={isolate}
+                onIsolateChange={() => setIsolate((value) => !value)}
+                hasSelection={Boolean(selectedModelSystem)}
+                onReset={resetExplorer}
+              />
+              <div className="explorer-tour-footer">
+                <button type="button" className="explorer-tour-skip" onClick={skipTour}>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                  Skip the tour
+                </button>
+                <p className="explorer-disclaimer">
+                  This interactive visualization is illustrative and is not a certified engineering
+                  design.
+                </p>
+              </div>
             </div>
+            <SystemInformationPanel
+              key={selectedChapter?.id ?? "overview"}
+              chapter={selectedChapter}
+              step={step}
+            />
           </div>
-          <ModelControls
-            floor={floor}
-            onFloorChange={setFloor}
-            exploded={exploded}
-            onExplodedChange={() => setExploded((value) => !value)}
-            shell={shell}
-            onShellChange={() => setShell((value) => !value)}
-            isolate={isolate}
-            onIsolateChange={() => setIsolate((value) => !value)}
-            hasSelection={Boolean(selectedModelSystem)}
-            onZoom={(direction) => setZoom((value) => Math.max(-2, Math.min(3, value + direction)))}
-            onReset={restoreOverview}
-          />
         </div>
-        <SystemInformationPanel chapter={selectedChapter} />
       </div>
-      <p className="explorer-disclaimer">
-        This interactive visualization is illustrative and is not a certified engineering design.
-      </p>
     </div>
   );
 }

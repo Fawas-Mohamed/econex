@@ -2,6 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShieldCheck, Wrench, Heart, Check } from "lucide-react";
 import { images, pageHead } from "../data/content";
 import { PageHero, Eyebrow, SectionHeading, Process, FinalCTA } from "../components/site";
+import { Reveal, RevealGroup } from "../components/reveal";
+import {
+  AnimatedIcon,
+  CountUp,
+  SpotlightCard,
+  StickySectionNav,
+} from "../components/motion-blocks";
+import { BuildingMoment } from "../components/building-moment";
+import { services } from "../data/content";
 export const Route = createFileRoute("/about")({
   head: () =>
     pageHead(
@@ -24,8 +33,18 @@ function About() {
         }
         description="Professional engineering and maintenance support for the spaces where life and business happen."
         image={images.architecture}
+        scrollCue
       />
-      <section className="section">
+      <StickySectionNav
+        items={[
+          { id: "perspective", label: "Perspective" },
+          { id: "principles", label: "Principles" },
+          { id: "connected-systems", label: "Connected systems" },
+          { id: "process", label: "Process" },
+          { id: "people", label: "People" },
+        ]}
+      />
+      <section id="perspective" className="section">
         <div className="container content-two">
           <div>
             <Eyebrow>OUR PERSPECTIVE</Eyebrow>
@@ -57,17 +76,24 @@ function About() {
                 Locally focused engineering and maintenance
               </li>
             </ul>
+            <div className="count-badge">
+              <CountUp target={services.length} />
+              <span>connected services</span>
+            </div>
           </div>
-          <img
-            src={images.why}
-            alt="Equipment inspection and maintenance"
-            width="768"
-            height="1024"
-            loading="lazy"
-          />
+          <div className="parallax-frame">
+            <img
+              src={images.why}
+              alt="Equipment inspection and maintenance"
+              width="768"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
       </section>
-      <section className="section services-section">
+      <section id="principles" className="section services-section">
         <div className="container">
           <SectionHeading
             label="WHAT GUIDES US"
@@ -80,42 +106,68 @@ function About() {
             }
           />
           <div className="cards-three">
-            {[
-              [
-                ShieldCheck,
-                "Professional care",
-                "A careful, considered approach to the systems your property depends on.",
-              ],
-              [
-                Wrench,
-                "Practical solutions",
-                "Start by understanding the requirement before determining the work needed.",
-              ],
-              [
-                Heart,
-                "People-first thinking",
-                "Respect the spaces you live and work in, and keep the conversation clear.",
-              ],
-            ].map(([Icon, title, text]) => {
-              const I = Icon as typeof ShieldCheck;
-              return (
-                <div className="info-card" key={String(title)}>
-                  <I size={32} />
-                  <h3>{String(title)}</h3>
-                  <p>{String(text)}</p>
-                </div>
-              );
-            })}
+            <RevealGroup>
+              {[
+                [
+                  ShieldCheck,
+                  "Professional care",
+                  "A careful, considered approach to the systems your property depends on.",
+                ],
+                [
+                  Wrench,
+                  "Practical solutions",
+                  "Start by understanding the requirement before determining the work needed.",
+                ],
+                [
+                  Heart,
+                  "People-first thinking",
+                  "Respect the spaces you live and work in, and keep the conversation clear.",
+                ],
+              ].map(([Icon, title, text]) => {
+                const I = Icon as typeof ShieldCheck;
+                return (
+                  <Reveal as="div" variant="up" key={String(title)}>
+                    <SpotlightCard className="info-card">
+                      <AnimatedIcon icon={I} animation="float" size={32} />
+                      <h3>{String(title)}</h3>
+                      <p>{String(text)}</p>
+                    </SpotlightCard>
+                  </Reveal>
+                );
+              })}
+            </RevealGroup>
           </div>
         </div>
       </section>
-      <section className="section">
+      <section id="connected-systems" className="section">
+        <div className="container connected-systems-layout">
+          <div>
+            <Eyebrow>CONNECTED SYSTEMS</Eyebrow>
+            <h2>
+              One connected view
+              <br />
+              <em>of your space.</em>
+            </h2>
+            <p className="section-intro">
+              From comfort and airflow to the essential systems behind the walls, we take a
+              connected view of your space.
+            </p>
+          </div>
+          <BuildingMoment
+            image={images.why}
+            imageAlt="Illustrative building systems view"
+            exploded
+            allowOverview
+          />
+        </div>
+      </section>
+      <section id="process" className="section">
         <div className="container">
           <SectionHeading label="OUR PROCESS" title="A thoughtful way to work" />
           <Process />
         </div>
       </section>
-      <section className="section services-section">
+      <section id="people" className="section services-section">
         <div className="container content-two">
           <div>
             <Eyebrow>OUR PEOPLE</Eyebrow>

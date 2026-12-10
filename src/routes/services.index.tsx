@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { useState } from "react";
 import { services, pageHead } from "../data/content";
 import { PageHero, ServiceGrid, FinalCTA, Process, SectionHeading } from "../components/site";
+import { FilterPill, Marquee } from "../components/motion-blocks";
+import { ServiceShowcase } from "../components/service-showcase";
 export const Route = createFileRoute("/services/")({
   validateSearch: z.object({
     category: z.string().catch("All services").default("All services"),
@@ -14,10 +17,24 @@ export const Route = createFileRoute("/services/")({
   component: Services,
 });
 function Services() {
+  const [layout, setLayout] = useState<"grid" | "gallery">("grid");
   const { category } = Route.useSearch();
   const navigate = Route.useNavigate();
   const options = ["All services", "Comfort", "Essential systems", "Property care"];
   const selected = options.includes(category) ? category : "All services";
+  const filtered = services.filter(
+    (service) => selected === "All services" || service.category === selected,
+  );
+  const problems = [...new Set(services.flatMap((service) => service.problems))].slice(0, 3);
+
+  const highlightProblem = (problem: string) => {
+    const service = services.find((item) => item.problems.includes(problem));
+    if (!service) return;
+    const card = document.getElementById(`service-${service.slug}`);
+    card?.scrollIntoView({ behavior: "smooth", block: "center" });
+    card?.classList.add("is-highlighted");
+    window.setTimeout(() => card?.classList.remove("is-highlighted"), 1400);
+  };
   return (
     <>
       <PageHero
@@ -31,23 +48,49 @@ function Services() {
         }
         description="One professional approach. Eight essential services. Explore how EcoNex can help care for your home or business."
       />
+      <Marquee items={services.map((service) => service.title)} />
       <section className="section">
         <div className="container">
-          <div className="filters" aria-label="Filter services">
-            {options.map((o) => (
+          <div className="service-toolbar">
+            <FilterPill
+              options={options}
+              selected={selected}
+              label="Filter services"
+              onSelect={(option) =>
+                navigate({ to: ".", search: (prev) => ({ ...prev, category: option }) })
+              }
+            />
+            <div className="layout-toggle" aria-label="Choose service layout">
               <button
-                key={o}
-                className={selected === o ? "active" : ""}
-                aria-pressed={selected === o}
-                onClick={() => navigate({ to: ".", search: (prev) => ({ ...prev, category: o }) })}
+                type="button"
+                aria-pressed={layout === "grid"}
+                onClick={() => setLayout("grid")}
               >
-                {o}
+                Grid
               </button>
-            ))}
+              <button
+                type="button"
+                aria-pressed={layout === "gallery"}
+                onClick={() => setLayout("gallery")}
+              >
+                Expanding gallery
+              </button>
+            </div>
           </div>
-          <ServiceGrid
-            items={services.filter((s) => selected === "All services" || s.category === selected)}
-          />
+          {layout === "grid" ? <ServiceGrid items={filtered} /> : <ServiceShowcase />}
+          <div className="problem-helper">
+            <div>
+              <span className="eyebrow">FIND YOUR SERVICE</span>
+              <h2>What are you noticing?</h2>
+            </div>
+            <div>
+              {problems.map((problem) => (
+                <button type="button" key={problem} onClick={() => highlightProblem(problem)}>
+                  {problem}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
       <section className="section services-section">

@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
@@ -18,16 +19,21 @@ function NotFoundComponent() {
   return (
     <div className="container not-found">
       <div>
+        <div className="broken-pipe" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
         <h1>404</h1>
         <h2>A little off course.</h2>
-        <p>
-          This page couldn’t be found. Let’s get you back to a better-working space.
-        </p>
+        <p>This page couldn’t be found. Let’s get you back to a better-working space.</p>
         <div className="button-row">
           <Link to="/" className="button">
             Go home
           </Link>
-          <Link to="/services" className="button outline">Explore services</Link>
+          <Link to="/services" className="button outline">
+            Explore services
+          </Link>
         </div>
       </div>
     </div>
@@ -136,12 +142,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [path]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Navbar /><main id="main"><Outlet /></main><Footer /> breaks all child routes. */}
       <Navbar />
-      <main id="main">
+      <main id="main" key={path}>
         <Outlet />
       </main>
       <Footer />
