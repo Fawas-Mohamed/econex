@@ -90,14 +90,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Engineering and maintenance solutions for residential and commercial spaces in Sri Lanka.",
+          "Engineering and maintenance solutions for residential and commercial spaces in Canada.",
       },
       { name: "author", content: "EcoNex Air Systems" },
       { property: "og:title", content: "EcoNex Air Systems" },
       {
         property: "og:description",
         content:
-          "Engineering and maintenance solutions for residential and commercial spaces in Sri Lanka.",
+          "Engineering and maintenance solutions for residential and commercial spaces in Canada.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

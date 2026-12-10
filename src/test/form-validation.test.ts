@@ -14,11 +14,11 @@ describe("Demonstration form rules", () => {
     message: "Inspect an electrical fault in my home.",
     consent: true,
   };
-  it("accepts Sri Lankan local phone format", () => {
+  it("accepts Canada local phone format", () => {
     expect(contactSchema.safeParse(valid).success).toBe(true);
   });
-  it("accepts Sri Lankan international phone format", () => {
-    expect(contactSchema.safeParse({ ...valid, phone: "+94712345678" }).success).toBe(true);
+  it("accepts Canada international phone format", () => {
+    expect(contactSchema.safeParse({ ...valid, phone: "+1712345678" }).success).toBe(true);
   });
   it("rejects an incomplete telephone number", () => {
     expect(contactSchema.safeParse({ ...valid, phone: "071111" }).success).toBe(false);

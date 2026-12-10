@@ -365,10 +365,10 @@ export function Footer() {
           </h2>
           <p className="footer-description">
             Professional HVAC, plumbing, electrical and building maintenance solutions for
-            residential and commercial spaces across Sri Lanka.
+            residential and commercial spaces across Canada.
           </p>
           <span className="location">
-            <MapPin size={15} aria-hidden="true" /> Sri Lanka
+            <MapPin size={15} aria-hidden="true" /> Canada
           </span>
         </div>
         <div className="footer-column footer-explore">
@@ -409,12 +409,12 @@ export function Footer() {
           </a>
           <a
             className="footer-contact-link footer-address"
-            href="https://www.google.com/maps/search/?api=1&query=Kandy%20Road%2C%20Colombo%2C%20Sri%20Lanka"
+            href=" "
             target="_blank"
             rel="noopener noreferrer"
           >
             <MapPin size={15} aria-hidden="true" />
-            <span>Kandy Road, Colombo, Sri Lanka</span>
+            <span>Toronto, Canada</span>
             <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           <Link to="/request-quote" className="footer-start">
@@ -854,7 +854,7 @@ export function TrustBar() {
                 false,
                 "building",
               ],
-              [MapPin, "Sri Lankan business", "Locally focused expertise", false, "pin"],
+              [MapPin, "Canada business", "Locally focused expertise", false, "pin"],
             ].map(([Icon, title, sub, isCount, iconKind]) => {
               const I = Icon as typeof ShieldCheck;
               return (

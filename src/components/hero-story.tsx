@@ -187,7 +187,7 @@ export function HeroStory() {
           <p className="story-support">Everything working better.</p>
           <div className="hero-description story-description">
             Professional HVAC, plumbing, electrical and building maintenance solutions for
-            residential and commercial spaces across Sri Lanka.
+            residential and commercial spaces across Canada.
           </div>
           <div className="button-row story-actions">
             <Link className="button" to="/book-service">
@@ -211,7 +211,7 @@ export function HeroStory() {
             <strong>ENGINEERING BETTER LIVING.</strong>
           </div>
           <span className="hero-coordinate">
-            SRI LANKA <span aria-hidden="true">●</span>
+            CANADA <span aria-hidden="true">●</span>
           </span>
         </div>
       </section>

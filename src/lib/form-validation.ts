@@ -10,7 +10,7 @@ const phone = z
   .trim()
   .regex(
     /^(?:0[1-9]\d{8}|\+94[1-9]\d{8})$/,
-    "Enter a Sri Lankan number such as 0712345678 or +94712345678.",
+    "Enter a Canada number such as 0712345678 or +94712345678.",
   );
 const email = z.email("Enter a valid email address.").max(255);
 export const contactSchema = z.object({

@@ -68,7 +68,11 @@ function Services() {
               selected={selected}
               label="Filter services"
               onSelect={(option) =>
-                navigate({ to: ".", search: (prev) => ({ ...prev, category: option }) })
+                navigate({
+                  to: ".",
+                  search: (prev) => ({ ...prev, category: option }),
+                  resetScroll: false,
+                })
               }
             />
             <FilterPill

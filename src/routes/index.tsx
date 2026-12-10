@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Engineering Better Living",
-      "Professional HVAC, plumbing, electrical and building maintenance solutions for residential and commercial spaces in Sri Lanka.",
+      "Professional HVAC, plumbing, electrical and building maintenance solutions for residential and commercial spaces in Canada.",
     ),
   component: Home,
 });

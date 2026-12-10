@@ -72,8 +72,8 @@ function Contact() {
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={MapPin} animation="float" size={28} />
                 <h3>Our address</h3>
-                <strong>Kandy Road, Colombo</strong>
-                <p>Sri Lanka</p>
+                <strong>Toranto</strong>
+                <p>Canada</p>
               </SpotlightCard>
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={Mail} animation="pulse" size={28} />
@@ -91,7 +91,7 @@ function Contact() {
               <p>Open an address search. An exact map pin has not been confirmed.</p>
               <a
                 className="text-link"
-                href="https://www.google.com/maps/search/?api=1&query=Kandy%20Road%2C%20Colombo%2C%20Sri%20Lanka"
+                href=" "
                 target="_blank"
                 rel="noreferrer"
               >

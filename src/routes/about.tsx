@@ -10,7 +10,7 @@ export const Route = createFileRoute("/about")({
   head: () =>
     pageHead(
       "About Us",
-      "Get to know EcoNex Air Systems and our approach to engineering and building care in Sri Lanka.",
+      "Get to know EcoNex Air Systems and our approach to engineering and building care in Canada.",
     ),
   component: About,
 });
@@ -41,7 +41,7 @@ function About() {
             </h2>
             <p>
               EcoNex Air Systems brings HVAC, plumbing, electrical and building maintenance services
-              together for residential and commercial properties in Sri Lanka.
+              together for residential and commercial properties in Canada.
             </p>
             <p className="section-intro">
               From comfort and airflow to the essential systems behind the walls, we take a
