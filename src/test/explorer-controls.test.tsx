@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BuildingExplorer,
   ModelControls,
@@ -8,6 +8,8 @@ import {
 } from "../components/building-explorer";
 
 const mockUseMediaQuery = vi.hoisted(() => vi.fn(() => false));
+const mockShouldOfferMobile3d = vi.hoisted(() => vi.fn(() => false));
+const mockWebglAvailable = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -19,8 +21,29 @@ vi.mock("../hooks/use-media-query", () => ({
 }));
 
 vi.mock("../lib/webgl", () => ({
-  webglAvailable: () => false,
+  webglAvailable: mockWebglAvailable,
 }));
+
+vi.mock("../lib/mobile-3d", () => ({
+  shouldOfferMobile3d: mockShouldOfferMobile3d,
+}));
+
+vi.mock("../components/building-scene", () => ({
+  default: ({ quality, onReady }: { quality?: string; onReady?: () => void }) => (
+    <div data-testid="mock-building-scene" data-quality={quality}>
+      <button type="button" onClick={onReady}>
+        Mark scene ready
+      </button>
+    </div>
+  ),
+}));
+
+beforeEach(() => {
+  sessionStorage.clear();
+  mockUseMediaQuery.mockReset().mockReturnValue(false);
+  mockShouldOfferMobile3d.mockReset().mockReturnValue(false);
+  mockWebglAvailable.mockReset().mockReturnValue(false);
+});
 
 describe("ModelControls", () => {
   it("renders the remaining controls without zoom buttons", () => {
@@ -86,7 +109,51 @@ describe("ModelControls", () => {
     it("renders below 700px without sentinels", () => {
       render(<BuildingExplorer />);
       expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Explore the building in 3D" }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByTestId("explorer-sentinel")).not.toBeInTheDocument();
+    });
+
+    it("offers 3D when mobile gating passes", async () => {
+      mockShouldOfferMobile3d.mockReturnValue(true);
+      render(<BuildingExplorer />);
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "Explore the building in 3D" }),
+        ).toBeInTheDocument(),
+      );
+    });
+
+    it("mounts and closes the mocked mobile scene", async () => {
+      mockShouldOfferMobile3d.mockReturnValue(true);
+      render(<BuildingExplorer />);
+
+      const explore = await screen.findByRole("button", {
+        name: "Explore the building in 3D",
+      });
+      fireEvent.click(explore);
+
+      expect(await screen.findByTestId("mock-building-scene")).toHaveAttribute(
+        "data-quality",
+        "mobile",
+      );
+      expect(screen.getByTestId("building-canvas-wrapper")).toHaveClass(
+        "tour-model__canvas--loading",
+      );
+      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Mark scene ready" }));
+      await waitFor(
+        () => expect(screen.queryByTestId("building-static-fallback")).not.toBeInTheDocument(),
+        { timeout: 1000 },
+      );
+      expect(screen.getByTestId("building-canvas-wrapper")).toHaveClass("tour-model__canvas--live");
+
+      fireEvent.click(screen.getByRole("button", { name: "Close 3D" }));
+      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
+      expect(screen.queryByTestId("mock-building-scene")).not.toBeInTheDocument();
     });
 
     describe("BuildingExplorer stage", () => {

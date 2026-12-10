@@ -8,16 +8,28 @@ import {
   useRef,
   useState,
   Component,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Building2, Check, Eye, Focus, Layers, RotateCcw } from "lucide-react";
+import {
+  ArrowUpRight,
+  Box,
+  Building2,
+  Check,
+  Eye,
+  Focus,
+  Layers,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import buildingCutaway from "../assets/building-cutaway.png";
 import type { FloorSelection, SystemId } from "../lib/building-systems";
 import { explorerChapters, type ExplorerChapter } from "../lib/explorer-chapters";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { useScrollSteps } from "../hooks/use-scroll-steps";
+import { shouldOfferMobile3d } from "../lib/mobile-3d";
 import { webglAvailable } from "../lib/webgl";
 
 const Scene = memo(lazy(() => import("./building-scene")));
@@ -309,9 +321,24 @@ export function ModelControls({
   );
 }
 
-function BuildingFallback() {
+function BuildingFallback({
+  onExplore,
+  contextLost,
+  onTryAgain,
+  fading,
+}: {
+  onExplore?: () => void;
+  contextLost?: boolean;
+  onTryAgain?: () => void;
+  fading?: boolean;
+}) {
   return (
-    <div className="tour-model__fallback" data-testid="building-static-fallback">
+    <div
+      className={`tour-model__fallback ${onExplore ? "tour-model__fallback--offer" : ""} ${
+        fading ? "tour-model__fallback--fading" : ""
+      }`}
+      data-testid="building-static-fallback"
+    >
       <img
         src={buildingCutaway}
         alt="Illustrative cutaway of a modern building with visible HVAC, plumbing and electrical systems"
@@ -320,6 +347,25 @@ function BuildingFallback() {
         height="960"
       />
       <span>Illustrative cutaway · Static view</span>
+      {onExplore && (
+        <button
+          type="button"
+          className="tour-model__explore"
+          aria-label="Explore the building in 3D"
+          onClick={onExplore}
+        >
+          <Box size={19} aria-hidden="true" />
+          Explore in 3D
+        </button>
+      )}
+      {contextLost && (
+        <div className="tour-model__context-loss" role="status">
+          <span>3D paused to save memory</span>
+          <button type="button" onClick={onTryAgain}>
+            Try again
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -329,14 +375,32 @@ function TapExplorer({
   onSelect,
   controls,
   footer,
+  mobile3dGate,
+  mobile3dActive,
+  contextLost,
+  onExplore,
+  onClose,
+  onContextLost,
+  sceneProps,
 }: {
   selectedChapterId: string | null;
   onSelect: (chapter: ExplorerChapter) => void;
   controls: ReactNode;
   footer: ReactNode;
+  mobile3dGate: boolean;
+  mobile3dActive: boolean;
+  contextLost: boolean;
+  onExplore: () => void;
+  onClose: () => void;
+  onContextLost: () => void;
+  sceneProps: ComponentProps<typeof Scene>;
 }) {
   const [paused, setPaused] = useState(false);
+  const [mobileState, setMobileState] = useState<"image" | "loading" | "live">("image");
+  const [imageMounted, setImageMounted] = useState(true);
+  const [imageFading, setImageFading] = useState(false);
   const touchStart = useRef<number | null>(null);
+  const fadeTimer = useRef<number | null>(null);
   const selectedIndex = explorerChapters.findIndex((chapter) => chapter.id === selectedChapterId);
   const activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
   const selectedChapter = selectedIndex >= 0 ? (explorerChapters[selectedIndex] ?? null) : null;
@@ -350,29 +414,142 @@ function TapExplorer({
     return () => window.clearInterval(interval);
   }, [activeIndex, onSelect, paused]);
 
+  useEffect(() => {
+    if (mobile3dActive) {
+      setMobileState("loading");
+      setImageMounted(true);
+      setImageFading(false);
+    } else {
+      setMobileState("image");
+      setImageMounted(true);
+      setImageFading(false);
+    }
+  }, [mobile3dActive]);
+
+  useEffect(
+    () => () => {
+      if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
+    },
+    [],
+  );
+
   const changeBy = (offset: number) => {
     setPaused(true);
     const next = (activeIndex + offset + explorerChapters.length) % explorerChapters.length;
     onSelect(explorerChapters[next]!);
   };
 
+  const start3d = useCallback(() => {
+    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
+    setMobileState("loading");
+    setImageMounted(true);
+    setImageFading(false);
+    onExplore();
+  }, [onExplore]);
+
+  const close3d = useCallback(() => {
+    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
+    setMobileState("image");
+    setImageMounted(true);
+    setImageFading(false);
+    onClose();
+  }, [onClose]);
+
+  const handleContextLost = useCallback(() => {
+    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
+    setMobileState("image");
+    setImageMounted(true);
+    setImageFading(false);
+    onContextLost();
+  }, [onContextLost]);
+
+  const handleReady = useCallback(() => {
+    setMobileState("live");
+    setImageFading(true);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    fadeTimer.current = window.setTimeout(() => setImageMounted(false), reducedMotion ? 0 : 400);
+  }, []);
+
+  const sceneWithReady = useMemo(
+    () => ({
+      ...sceneProps,
+      onReady: handleReady,
+      onContextLost: handleContextLost,
+      onSceneError: handleContextLost,
+    }),
+    [handleContextLost, handleReady, sceneProps],
+  );
+
   return (
     <div className="explorer-tap-layout">
       <div
-        className="tour-model"
-        onTouchStart={(event) => {
-          setPaused(true);
-          touchStart.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(event) => {
-          if (touchStart.current === null) return;
-          const end = event.changedTouches[0]?.clientX ?? touchStart.current;
-          const distance = end - touchStart.current;
-          touchStart.current = null;
-          if (Math.abs(distance) > 50) changeBy(distance < 0 ? 1 : -1);
-        }}
+        className={`tour-model ${mobile3dActive ? "tour-model--mobile3d" : ""}`}
+        onTouchStart={
+          mobile3dActive
+            ? undefined
+            : (event) => {
+                setPaused(true);
+                touchStart.current = event.touches[0]?.clientX ?? null;
+              }
+        }
+        onTouchEnd={
+          mobile3dActive
+            ? undefined
+            : (event) => {
+                if (touchStart.current === null) return;
+                const end = event.changedTouches[0]?.clientX ?? touchStart.current;
+                const distance = end - touchStart.current;
+                touchStart.current = null;
+                if (Math.abs(distance) > 50) changeBy(distance < 0 ? 1 : -1);
+              }
+        }
       >
-        <BuildingFallback />
+        {imageMounted && (
+          <BuildingFallback
+            onExplore={mobileState === "image" && mobile3dGate ? start3d : undefined}
+            contextLost={mobileState === "image" && contextLost}
+            onTryAgain={start3d}
+            fading={imageFading}
+          />
+        )}
+        {mobileState !== "image" && (
+          <div
+            className={`tour-model__canvas tour-model__canvas--${mobileState}`}
+            data-testid="building-canvas-wrapper"
+            data-mobile-state={mobileState}
+          >
+            <SceneBoundary
+              fallback={<BuildingFallback contextLost onTryAgain={start3d} />}
+              onFailure={handleContextLost}
+            >
+              <Suspense fallback={null}>
+                <Scene {...sceneWithReady} />
+              </Suspense>
+            </SceneBoundary>
+          </div>
+        )}
+        {mobileState === "loading" && (
+          <div className="tour-model__loading tour-model__loading--mobile">
+            <span className="tour-model__loading-shimmer" />
+            <span>Loading 3D...</span>
+          </div>
+        )}
+        {mobileState !== "image" && (
+          <>
+            <button
+              type="button"
+              className="tour-model__close"
+              aria-label="Close 3D"
+              onClick={close3d}
+            >
+              <X size={20} aria-hidden="true" />
+              <span>Close 3D</span>
+            </button>
+          </>
+        )}
+        {mobileState === "live" && (
+          <span className="tour-model__live-badge">Interactive 3D · Illustrative</span>
+        )}
       </div>
       <TapServiceNavigation
         selected={selectedChapterId}
@@ -400,12 +577,46 @@ export function BuildingExplorer() {
   const [floor, setFloor] = useState<FloorSelection>("all");
   const [zoom, setZoom] = useState(0);
   const [reset, setReset] = useState(0);
+  const [mobile3dGate, setMobile3dGate] = useState(false);
+  const [mobile3dActive, setMobile3dActive] = useState(false);
+  const [mobileContextLost, setMobileContextLost] = useState(false);
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
-  const tourMode = useMediaQuery("(min-width: 700px)");
+  const tourMode = useMediaQuery("(min-width: 701px)");
   const { step } = useScrollSteps(scrollWrapperRef, 7, tourMode);
 
   useEffect(() => {
     setCanUse3d(tourMode && webglAvailable());
+  }, [tourMode]);
+
+  useEffect(() => {
+    if (tourMode) return;
+    const connection = (
+      navigator as Navigator & {
+        connection?: {
+          saveData?: boolean;
+          effectiveType?: string;
+        };
+        deviceMemory?: number;
+      }
+    ).connection;
+    const gate = shouldOfferMobile3d({
+      webgl: webglAvailable(),
+      saveData: connection?.saveData ?? false,
+      effectiveType: connection?.effectiveType,
+      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
+    setMobile3dGate(gate);
+    if (!gate) {
+      setMobile3dActive(false);
+      return;
+    }
+    try {
+      setMobile3dActive(sessionStorage.getItem("econex-explorer-3d") === "on");
+    } catch {
+      setMobile3dActive(false);
+    }
   }, [tourMode]);
 
   useEffect(() => {
@@ -429,6 +640,33 @@ export function BuildingExplorer() {
   const handleSceneError = useCallback((error: unknown) => {
     console.error("The building model failed to compile.", error);
     setCanUse3d(false);
+  }, []);
+  const handleMobileContextLost = useCallback(() => {
+    setMobile3dActive(false);
+    setMobileContextLost(true);
+    try {
+      sessionStorage.setItem("econex-explorer-3d", "off");
+    } catch {
+      // The static fallback remains available when storage is blocked.
+    }
+  }, []);
+  const exploreIn3d = useCallback(() => {
+    setMobileContextLost(false);
+    setMobile3dActive(true);
+    try {
+      sessionStorage.setItem("econex-explorer-3d", "on");
+    } catch {
+      // 3D still works for the current visit when storage is blocked.
+    }
+  }, []);
+  const close3d = useCallback(() => {
+    setMobile3dActive(false);
+    setMobileContextLost(false);
+    try {
+      sessionStorage.setItem("econex-explorer-3d", "off");
+    } catch {
+      // Closing still restores the static view when storage is blocked.
+    }
   }, []);
 
   const selectChapter = useCallback((chapter: ExplorerChapter) => {
@@ -528,6 +766,19 @@ export function BuildingExplorer() {
     ],
   );
 
+  const mobileSceneProps = useMemo(
+    () => ({
+      ...sceneProps,
+      quality: "mobile" as const,
+      scrollDriven: false,
+      onContextLost: handleMobileContextLost,
+      onSceneError: handleMobileContextLost,
+      onZoomChange: (delta: number) =>
+        setZoom((current) => Math.max(0, Math.min(2, current + delta))),
+    }),
+    [handleMobileContextLost, sceneProps],
+  );
+
   if (!tourMode) {
     return (
       <div className="building-explorer" data-selected-system={selectedModelSystem}>
@@ -560,6 +811,13 @@ export function BuildingExplorer() {
               </p>
             </div>
           }
+          mobile3dGate={mobile3dGate}
+          mobile3dActive={mobile3dActive}
+          contextLost={mobileContextLost}
+          onExplore={exploreIn3d}
+          onClose={close3d}
+          onContextLost={handleMobileContextLost}
+          sceneProps={mobileSceneProps}
         />
       </div>
     );

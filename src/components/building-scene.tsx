@@ -1,7 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { BoxGeometry, CylinderGeometry, Quaternion, Vector3, type Mesh } from "three";
+import { BoxGeometry, CylinderGeometry, Quaternion, TOUCH, Vector3, type Mesh } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
 import {
   buildingSystems,
@@ -199,10 +207,12 @@ function FlowPulse({
   points,
   color,
   active,
+  quality,
 }: {
   points: Point3[];
   color: string;
   active: boolean;
+  quality: "high" | "mobile";
 }) {
   const mesh = useRef<Mesh>(null);
   const { invalidate } = useThree();
@@ -218,7 +228,7 @@ function FlowPulse({
   }, []);
 
   useFrame(({ clock }) => {
-    if (!active || !mesh.current || path.length < 2) return;
+    if (quality === "mobile" || !active || !mesh.current || path.length < 2) return;
     if (reducedMotion) {
       mesh.current.position.copy(path[0]!);
       return;
@@ -229,7 +239,7 @@ function FlowPulse({
     invalidate();
   });
 
-  if (!active) return null;
+  if (quality === "mobile" || !active) return null;
   return (
     <mesh ref={mesh}>
       <sphereGeometry args={[0.07, 8, 8]} />
@@ -380,11 +390,13 @@ function Systems({
   isolate,
   exploded,
   onSelect,
+  quality,
 }: {
   selected: SystemId | "";
   isolate: boolean;
   exploded: boolean;
   onSelect: (s: SystemId) => void;
+  quality: "high" | "mobile";
 }) {
   const COLORS = useSceneColors();
   const offset = floorOffset(2, exploded);
@@ -453,6 +465,7 @@ function Systems({
                 points={route}
                 color={COLORS.cool}
                 active={selected === "hvac-air-conditioning"}
+                quality={quality}
               />
               {[0, 1, 2].map((i) => (
                 <mesh
@@ -493,6 +506,7 @@ function Systems({
           ]}
           color={COLORS.water}
           active={selected === "plumbing"}
+          quality={quality}
         />
         {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
@@ -505,7 +519,12 @@ function Systems({
           return (
             <group key={f}>
               <Pipe points={branch} color={COLORS.water} selected={selected === "plumbing"} />
-              <FlowPulse points={branch} color={COLORS.water} active={selected === "plumbing"} />
+              <FlowPulse
+                points={branch}
+                color={COLORS.water}
+                active={selected === "plumbing"}
+                quality={quality}
+              />
               <Pipe
                 points={[
                   [-1.55, y + 0.68, -0.62],
@@ -556,6 +575,7 @@ function Systems({
           ]}
           color={COLORS.power}
           active={selected === "electrical"}
+          quality={quality}
         />
         {[0, 1, 2].map((f) => {
           const y = f * 1.8 + floorOffset(f, exploded);
@@ -574,7 +594,12 @@ function Systems({
                 radius={0.027}
                 selected={selected === "electrical"}
               />
-              <FlowPulse points={circuit} color={COLORS.power} active={selected === "electrical"} />
+              <FlowPulse
+                points={circuit}
+                color={COLORS.power}
+                active={selected === "electrical"}
+                quality={quality}
+              />
               <Pipe
                 points={[
                   [0.55, circuitY, 0.12],
@@ -624,7 +649,12 @@ function Systems({
                 radius={0.105}
                 selected={selected === "ventilation"}
               />
-              <FlowPulse points={supply} color={COLORS.air} active={selected === "ventilation"} />
+              <FlowPulse
+                points={supply}
+                color={COLORS.air}
+                active={selected === "ventilation"}
+                quality={quality}
+              />
               <Pipe points={extract} color={COLORS.returnAir} radius={0.085} />
               <Block p={[0.1, y + 1.47, -0.45]} size={[3.5, 0.18, 0.3]} color={COLORS.air} />
               <Block p={[0.3, y + 1.47, 0.25]} size={[0.28, 0.18, 1.3]} color={COLORS.air} />
@@ -671,6 +701,7 @@ function Systems({
           ]}
           color={COLORS.cool}
           active={selected === "building-maintenance"}
+          quality={quality}
         />
       </System>
       <System id="refrigeration" {...{ selected, isolate, onSelect }}>
@@ -717,6 +748,7 @@ function Systems({
           ]}
           color={COLORS.cool}
           active={selected === "refrigeration"}
+          quality={quality}
         />
       </System>
     </>
@@ -731,6 +763,8 @@ function CameraRig({
   zoom,
   scrollDriven,
   autoRotate,
+  quality,
+  onInteraction,
   onSettled,
   onSceneError,
 }: {
@@ -742,6 +776,8 @@ function CameraRig({
   zoom: number;
   scrollDriven?: boolean;
   autoRotate?: boolean;
+  quality: "high" | "mobile";
+  onInteraction: () => void;
   onSettled: (state?: "moving" | "settled") => void;
   onSceneError: (error: unknown) => void;
 }) {
@@ -833,7 +869,7 @@ function CameraRig({
       ref={controls}
       makeDefault
       enablePan={false}
-      enableZoom={!scrollDriven}
+      enableZoom={quality !== "mobile" && !scrollDriven}
       enableDamping
       dampingFactor={0.15}
       minDistance={6}
@@ -847,7 +883,9 @@ function CameraRig({
         setInteracted(true);
         moving.current = false;
         settle.current();
+        if (quality === "mobile") onInteraction();
       }}
+      touches={quality === "mobile" ? { ONE: TOUCH.ROTATE } : undefined}
     />
   );
 }
@@ -864,13 +902,26 @@ const PROJECTED = new Vector3();
 function HotspotProjector({
   exploded,
   refs,
+  quality,
+  selected,
 }: {
   exploded: boolean;
   refs: React.MutableRefObject<Record<string, HTMLButtonElement | null>>;
+  quality: "high" | "mobile";
+  selected: SystemId | "";
 }) {
   const { camera, size } = useThree();
   useFrame(() => {
     for (const s of buildingSystems) {
+      if (
+        quality === "mobile" &&
+        s.id !== selected &&
+        s.id !== "hvac-air-conditioning" &&
+        s.id !== "plumbing" &&
+        s.id !== "electrical"
+      ) {
+        continue;
+      }
       const el = refs.current[s.id];
       if (!el) continue;
       PROJECTED.set(...hotspotPoint(s.id, s.point, exploded)).project(camera);
@@ -887,6 +938,30 @@ function HotspotProjector({
   });
   return null;
 }
+
+function CanvasCleanup({ quality }: { quality: "high" | "mobile" }) {
+  const { gl } = useThree();
+  useEffect(
+    () => () => {
+      if (quality !== "mobile") return;
+      gl.dispose();
+      gl.forceContextLoss();
+    },
+    [gl, quality],
+  );
+  return null;
+}
+
+function ContextLossHandler({ onContextLost }: { onContextLost?: () => void }) {
+  const { gl } = useThree();
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handleContextLost = () => onContextLost?.();
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    return () => canvas.removeEventListener("webglcontextlost", handleContextLost);
+  }, [gl, onContextLost]);
+  return null;
+}
 export default function BuildingScene({
   selected,
   onSelect,
@@ -899,7 +974,11 @@ export default function BuildingScene({
   reset,
   scrollDriven,
   autoRotate = false,
+  quality = "high",
   onSceneError,
+  onContextLost,
+  onZoomChange,
+  onReady,
 }: {
   selected: SystemId | "";
   onSelect: (s: SystemId) => void;
@@ -912,55 +991,155 @@ export default function BuildingScene({
   reset: number;
   scrollDriven?: boolean;
   autoRotate?: boolean;
+  quality?: "high" | "mobile";
   onSceneError: (error: unknown) => void;
+  onContextLost?: () => void;
+  onZoomChange?: (delta: number) => void;
+  onReady?: () => void;
 }) {
   const colors = useThemeColors();
   const wrapper = useRef<HTMLDivElement>(null);
   const hotspots = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [canvasActive, setCanvasActive] = useState(true);
+  const [hintVisible, setHintVisible] = useState(quality === "mobile");
+  const [interactionKey, setInteractionKey] = useState(0);
+  const [idle, setIdle] = useState(false);
+  const readyFrames = useRef<number[]>([]);
+  const intersecting = useRef(true);
+  const selectedSystem = buildingSystems.find((system) => system.id === selected);
+  const mobileHotspotIds = useMemo(
+    () =>
+      new Set(["hvac-air-conditioning", "plumbing", "electrical", ...(selected ? [selected] : [])]),
+    [selected],
+  );
+
+  useEffect(() => {
+    if (quality !== "mobile") return;
+    const timer = window.setTimeout(() => setHintVisible(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [quality]);
+
+  useEffect(() => {
+    if (quality !== "mobile") return;
+    setIdle(false);
+    const timer = window.setTimeout(() => setIdle(true), 45000);
+    return () => window.clearTimeout(timer);
+  }, [interactionKey, quality]);
+
+  useEffect(() => {
+    if (quality !== "mobile" || typeof IntersectionObserver === "undefined") return;
+    const element = wrapper.current;
+    if (!element) return;
+    const updateVisibility = () => setCanvasActive(intersecting.current && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        intersecting.current = entry?.isIntersecting ?? false;
+        setCanvasActive(intersecting.current && !document.hidden);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(element);
+    document.addEventListener("visibilitychange", updateVisibility);
+    updateVisibility();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, [quality]);
+
+  const handleInteraction = useCallback(() => {
+    setHintVisible(false);
+    setIdle(false);
+    setInteractionKey((value) => value + 1);
+  }, []);
+
+  useEffect(
+    () => () => {
+      readyFrames.current.forEach((frame) => window.cancelAnimationFrame(frame));
+    },
+    [],
+  );
+
   return (
     <div
-      className="scene-canvas"
+      className={`scene-canvas ${quality === "mobile" ? "scene-canvas--mobile" : ""}`}
       data-testid="building-scene"
       ref={wrapper}
       data-camera-state="moving"
+      data-idle={idle}
     >
-      <Canvas
-        style={{ width: "100%", height: "100%" }}
-        frameloop="demand"
-        dpr={[1, 1.25]}
-        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-        camera={{ position: OVERVIEW_CAMERA, fov: 38, near: 0.1, far: 60 }}
+      <div
+        className="scene-canvas__region"
+        role="img"
+        aria-label={`Interactive 3D building. ${
+          selectedSystem?.label ?? "Overview"
+        } system selected.`}
       >
-        <SceneColorsContext.Provider value={colors}>
-          <ambientLight intensity={1.35} />
-          <hemisphereLight args={["#e8fff5", "#244f40", 1.1]} />
-          <directionalLight position={[4, 8, 6]} intensity={2} />
-          <Architecture exploded={exploded} shell={shell} floor={floor} />
-          <Systems {...{ selected, isolate, exploded, onSelect }} />
-          <HotspotProjector exploded={exploded} refs={hotspots} />
-          <CameraRig
-            selected={selected}
-            view={view}
-            reset={reset}
-            exploded={exploded}
-            floor={floor}
-            zoom={zoom}
-            scrollDriven={scrollDriven}
-            autoRotate={autoRotate}
-            onSceneError={onSceneError}
-            onSettled={(state = "settled") =>
-              wrapper.current?.setAttribute("data-camera-state", state)
-            }
-          />
-        </SceneColorsContext.Provider>
-      </Canvas>
+        <Canvas
+          style={{ width: "100%", height: "100%" }}
+          frameloop={quality === "mobile" && !canvasActive ? "never" : "demand"}
+          dpr={quality === "mobile" ? [1, 1.5] : [1, 1.25]}
+          shadows={quality === "mobile" ? false : undefined}
+          gl={{
+            antialias: quality !== "mobile",
+            alpha: quality !== "mobile",
+            powerPreference: "low-power",
+          }}
+          camera={{ position: OVERVIEW_CAMERA, fov: 38, near: 0.1, far: 60 }}
+          onCreated={({ gl }) => {
+            if (quality !== "mobile") return;
+            gl.setClearColor("#041713", 1);
+            const first = window.requestAnimationFrame(() => {
+              const second = window.requestAnimationFrame(() => onReady?.());
+              readyFrames.current.push(second);
+            });
+            readyFrames.current.push(first);
+          }}
+        >
+          <SceneColorsContext.Provider value={colors}>
+            {quality === "mobile" && <color attach="background" args={["#041713"]} />}
+            <ambientLight intensity={1.35} />
+            <hemisphereLight args={["#e8fff5", "#244f40", 1.1]} />
+            <directionalLight position={[4, 8, 6]} intensity={2} />
+            <Architecture exploded={exploded} shell={shell} floor={floor} />
+            <Systems {...{ selected, isolate, exploded, onSelect, quality }} />
+            <HotspotProjector
+              exploded={exploded}
+              refs={hotspots}
+              quality={quality}
+              selected={selected}
+            />
+            <CanvasCleanup quality={quality} />
+            <ContextLossHandler onContextLost={onContextLost} />
+            <CameraRig
+              selected={selected}
+              view={view}
+              reset={reset}
+              exploded={exploded}
+              floor={floor}
+              zoom={zoom}
+              scrollDriven={scrollDriven}
+              autoRotate={autoRotate}
+              quality={quality}
+              onInteraction={handleInteraction}
+              onSceneError={onSceneError}
+              onSettled={(state = "settled") =>
+                wrapper.current?.setAttribute("data-camera-state", state)
+              }
+            />
+          </SceneColorsContext.Provider>
+        </Canvas>
+      </div>
       {buildingSystems.map((s) => (
         <button
           key={s.id}
           ref={(el) => {
             hotspots.current[s.id] = el;
           }}
-          hidden={!systemVisible(s.id, selected, isolate)}
+          hidden={
+            !systemVisible(s.id, selected, isolate) ||
+            (quality === "mobile" && !mobileHotspotIds.has(s.id))
+          }
           className={`scene-hotspot projected ${selected === s.id ? "selected" : ""}`}
           aria-label={`Inspect ${s.label} system`}
           aria-pressed={selected === s.id}
@@ -971,7 +1150,35 @@ export default function BuildingScene({
           <span className="hotspot-name">{s.label}</span>
         </button>
       ))}
-      <span className="scene-help">Drag to rotate · Pinch to zoom · Select a hotspot</span>
+      {quality === "mobile" ? (
+        <>
+          {hintVisible && <span className="scene-hint">Drag sideways to rotate</span>}
+          <div className="scene-mobile-controls" aria-label="3D zoom controls">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={() => {
+                handleInteraction();
+                onZoomChange?.(-1);
+              }}
+            >
+              -
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => {
+                handleInteraction();
+                onZoomChange?.(1);
+              }}
+            >
+              +
+            </button>
+          </div>
+        </>
+      ) : (
+        <span className="scene-help">Drag to rotate · Pinch to zoom · Select a hotspot</span>
+      )}
     </div>
   );
 }
