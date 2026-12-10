@@ -121,6 +121,19 @@ describe("shared page motion", () => {
     expect(card.style.getPropertyValue("--tilt-x")).toBe("");
   });
 
+  it("forwards link props through TiltCard", () => {
+    render(
+      <TiltCard as="a" href="/services/hvac-air-conditioning">
+        HVAC
+      </TiltCard>,
+    );
+
+    expect(screen.getByRole("link", { name: "HVAC" })).toHaveAttribute(
+      "href",
+      "/services/hvac-air-conditioning",
+    );
+  });
+
   it("maps service slugs to the right 3D system", () => {
     expect(
       explorerChapters.find((chapter) => chapter.serviceSlug === "hvac-air-conditioning")

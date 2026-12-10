@@ -12,6 +12,7 @@ import { useCountUp } from "./reveal";
 type MotionBlockProps = {
   children: ReactNode;
   className?: string;
+  [key: string]: unknown;
 };
 
 export function StickySectionNav({
@@ -90,6 +91,7 @@ export function TiltCard({
   children,
   className = "",
   as: Component = "div",
+  ...props
 }: MotionBlockProps & { as?: React.ElementType }) {
   const ref = useRef<HTMLElement>(null);
   const frame = useRef<number | null>(null);
@@ -129,6 +131,7 @@ export function TiltCard({
     <Component
       ref={ref}
       className={`tilt-card ${className}`}
+      {...props}
       onPointerMove={handlePointerMove}
       onPointerLeave={reset}
     >
