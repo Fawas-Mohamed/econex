@@ -273,25 +273,80 @@ export function FilterPill({
   selected,
   onSelect,
   label,
+  variant = "filter",
 }: {
   options: string[];
   selected: string;
   onSelect: (option: string) => void;
   label: string;
+  variant?: "filter" | "layout";
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+  const [indicator, setIndicator] = useState({
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+  });
 
   useEffect(() => {
-    const button = rootRef.current?.querySelector<HTMLButtonElement>(`[data-filter="${selected}"]`);
-    if (button) setIndicator({ left: button.offsetLeft, width: button.offsetWidth });
+    const root = rootRef.current;
+    const button = root?.querySelector<HTMLButtonElement>(`[data-filter="${selected}"]`);
+    if (!root || !button) return;
+
+    let frame = 0;
+    const measure = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        setIndicator({
+          x: button.offsetLeft,
+          y: button.offsetTop,
+          width: button.offsetWidth,
+          height: button.offsetHeight,
+          ready: true,
+        });
+      });
+    };
+    measure();
+    if (typeof button.scrollIntoView === "function") {
+      button.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: "auto",
+      });
+    }
+
+    window.addEventListener("resize", measure);
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    resizeObserver?.observe(root);
+    const fontsReady = document.fonts?.ready;
+    fontsReady?.then(measure);
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      resizeObserver?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [selected]);
 
   return (
-    <div ref={rootRef} className="filters filter-pills" role="group" aria-label={label}>
+    <div
+      ref={rootRef}
+      className={`filters filter-pills${variant === "layout" ? " layout-toggle" : ""}`}
+      role="group"
+      aria-label={label}
+    >
       <span
         className="filter-pill-indicator"
-        style={{ left: indicator.left, width: indicator.width }}
+        style={{
+          transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+          width: indicator.width,
+          height: indicator.height,
+          opacity: indicator.ready ? 1 : 0,
+        }}
         aria-hidden="true"
       />
       {options.map((option) => (

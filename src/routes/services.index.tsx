@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { images, services, pageHead } from "../data/content";
 import { PageHero, ServiceGrid, FinalCTA, Process, SectionHeading } from "../components/site";
 import { FilterPill, Marquee } from "../components/motion-blocks";
@@ -26,6 +26,16 @@ function Services() {
     (service) => selected === "All services" || service.category === selected,
   );
   const problems = [...new Set(services.flatMap((service) => service.problems))].slice(0, 3);
+
+  useEffect(() => {
+    const narrowScreen = window.matchMedia("(max-width: 699px)");
+    const syncLayout = () => {
+      if (narrowScreen.matches) setLayout("grid");
+    };
+    syncLayout();
+    narrowScreen.addEventListener("change", syncLayout);
+    return () => narrowScreen.removeEventListener("change", syncLayout);
+  }, []);
 
   const highlightProblem = (problem: string) => {
     const service = services.find((item) => item.problems.includes(problem));
@@ -61,22 +71,13 @@ function Services() {
                 navigate({ to: ".", search: (prev) => ({ ...prev, category: option }) })
               }
             />
-            <div className="layout-toggle" aria-label="Choose service layout">
-              <button
-                type="button"
-                aria-pressed={layout === "grid"}
-                onClick={() => setLayout("grid")}
-              >
-                Grid
-              </button>
-              <button
-                type="button"
-                aria-pressed={layout === "gallery"}
-                onClick={() => setLayout("gallery")}
-              >
-                Expanding gallery
-              </button>
-            </div>
+            <FilterPill
+              options={["Grid", "Expanding gallery"]}
+              selected={layout === "grid" ? "Grid" : "Expanding gallery"}
+              label="Choose service layout"
+              variant="layout"
+              onSelect={(option) => setLayout(option === "Grid" ? "grid" : "gallery")}
+            />
           </div>
           {layout === "grid" ? <ServiceGrid items={filtered} /> : <ServiceShowcase />}
           <div className="problem-helper">

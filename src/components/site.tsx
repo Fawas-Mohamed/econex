@@ -26,6 +26,7 @@ import {
 import { images, services, faqs, type Service } from "../data/content";
 import { Reveal, RevealGroup, useCountUp, useReveal } from "./reveal";
 import { TimelineRail, TiltCard } from "./motion-blocks";
+import { buildBreadcrumbs } from "../lib/breadcrumbs";
 function BrandMark() {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -305,6 +306,8 @@ function ScrollProgress() {
 }
 export function Footer() {
   const footerRef = useRef<HTMLElement | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
     const footer = footerRef.current;
@@ -316,15 +319,29 @@ export function Footer() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          footer.classList.add("is-visible");
-          observer.disconnect();
-        }
+        const visible = entries.some((entry) => entry.isIntersecting);
+        setFooterVisible(visible);
+        if (visible) footer.classList.add("is-visible");
       },
       { threshold: 0.08 },
     );
     observer.observe(footer);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const editable = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      Boolean(target.closest("input, textarea, select, [contenteditable='true']"));
+    const handleFocusIn = (event: FocusEvent) => setKeyboardOpen(editable(event.target));
+    const handleFocusOut = () => setKeyboardOpen(false);
+
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusout", handleFocusOut);
+    return () => {
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusout", handleFocusOut);
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -420,12 +437,14 @@ export function Footer() {
         </nav>
       </div>
       <a
-        className="footer-whatsapp"
+        className={`footer-whatsapp${keyboardOpen || footerVisible ? " is-hidden" : ""}`}
         href="https://wa.me/14164538380"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with EcoNex on WhatsApp"
         title="Chat with EcoNex"
+        aria-hidden={keyboardOpen || footerVisible ? "true" : undefined}
+        tabIndex={keyboardOpen || footerVisible ? -1 : undefined}
       >
         <WhatsAppIcon />
         <span className="footer-whatsapp-dot" aria-hidden="true" />
@@ -495,7 +514,13 @@ export function ServiceCard({
   style?: CSSProperties;
 }) {
   return (
-    <Reveal id={`service-${s.slug}`} as="div" variant="up" style={style}>
+    <Reveal
+      id={`service-${s.slug}`}
+      as="div"
+      variant="up"
+      className={`service-card-reveal service-card-reveal-${index}`}
+      style={style}
+    >
       <TiltCard
         as={Link}
         className={`service-card service-card-${index}`}
@@ -622,13 +647,7 @@ export function PageHero({
   watermark?: ReactNode;
 }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const section = path === "/" ? "Home" : (path.split("/").filter(Boolean)[0] ?? "Home");
-  const pageName = label
-    .replace(
-      /^(ABOUT|OUR|PREVENTIVE|INDUSTRIES|CONTACT|WEBSITE|PROJECTS|FREQUENTLY|REQUEST|PREPARE|BOOK)/i,
-      "",
-    )
-    .trim();
+  const breadcrumbs = buildBreadcrumbs(path);
   const heroRef = useRef<HTMLElement>(null);
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
@@ -673,15 +692,22 @@ export function PageHero({
         {stats && <div className="page-hero-stats">{stats}</div>}
         {heroBadge && <div className="page-hero-badge">{heroBadge}</div>}
         <div className="page-hero-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-          <span>/</span>
-          <span>{section === "Home" ? "Home" : section.replace(/-/g, " ")}</span>
-          {pageName && (
-            <>
-              <span>/</span>
-              <span>{pageName}</span>
-            </>
-          )}
+          {breadcrumbs.map((crumb, index) => (
+            <span className="page-hero-breadcrumb-item" key={`${crumb.label}-${index}`}>
+              {index > 0 && (
+                <span className="breadcrumb-separator" aria-hidden="true">
+                  /
+                </span>
+              )}
+              {crumb.href ? (
+                <Link to={crumb.href}>{crumb.label}</Link>
+              ) : (
+                <span className="breadcrumb-current" aria-current="page">
+                  {crumb.label}
+                </span>
+              )}
+            </span>
+          ))}
         </div>
       </div>
       {scrollCue && (

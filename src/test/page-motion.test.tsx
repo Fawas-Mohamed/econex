@@ -78,6 +78,35 @@ describe("shared page motion", () => {
     expect(onSelect).toHaveBeenCalledWith("Commercial");
   });
 
+  it("derives the filter indicator from the active button offsets", async () => {
+    const { container } = render(
+      <FilterPill
+        options={["All spaces", "Residential", "Commercial"]}
+        selected="Residential"
+        label="Filter projects"
+        onSelect={vi.fn()}
+      />,
+    );
+    const activeButton = screen.getByRole("button", { name: "Residential" });
+    Object.defineProperties(activeButton, {
+      offsetLeft: { configurable: true, value: 37 },
+      offsetTop: { configurable: true, value: 11 },
+      offsetWidth: { configurable: true, value: 124 },
+      offsetHeight: { configurable: true, value: 44 },
+    });
+
+    fireEvent(window, new Event("resize"));
+
+    await waitFor(() =>
+      expect(container.querySelector(".filter-pill-indicator")).toHaveStyle({
+        transform: "translate(37px, 11px)",
+        width: "124px",
+        height: "44px",
+        opacity: "1",
+      }),
+    );
+  });
+
   it("does no tilt update under reduced motion", () => {
     vi.spyOn(window, "matchMedia").mockReturnValue({
       matches: true,

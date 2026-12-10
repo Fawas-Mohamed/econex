@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { images } from "../data/content";
 import heroVideo from "../assets/econex_hero.mp4";
+import mobileHeroVideo from "../assets/econex_hero-mobile.mp4";
 
 const systemStories = [
   {
@@ -151,6 +152,7 @@ export function HeroStory() {
             tabIndex={-1}
             onError={() => setVideoFailed(true)}
           >
+            <source src={mobileHeroVideo} type="video/mp4" media="(max-width: 699px)" />
             <source src={heroVideo} type="video/mp4" />
           </video>
         )}

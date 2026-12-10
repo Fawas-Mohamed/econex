@@ -3,11 +3,7 @@ import { ShieldCheck, Wrench, Heart, Check } from "lucide-react";
 import { images, pageHead } from "../data/content";
 import { PageHero, Eyebrow, SectionHeading, Process, FinalCTA } from "../components/site";
 import { Reveal, RevealGroup } from "../components/reveal";
-import {
-  AnimatedIcon,
-  CountUp,
-  SpotlightCard,
-} from "../components/motion-blocks";
+import { AnimatedIcon, CountUp, SpotlightCard } from "../components/motion-blocks";
 import { BuildingMoment } from "../components/building-moment";
 import { services } from "../data/content";
 export const Route = createFileRoute("/about")({
