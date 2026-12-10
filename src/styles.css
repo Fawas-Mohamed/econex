@@ -4611,12 +4611,12 @@ p {
 
 .desktop-nav {
   gap: clamp(12px, 1.6vw, 23px);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .desktop-nav > a,
 .services-nav > button {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .desktop-nav > a.active:after {
@@ -5159,7 +5159,7 @@ p {
 }
 
 .info-card {
-  padding: 32px 0;
+  padding: 32px 0 32px 32px;
   border: 0;
   border-top: 1px solid var(--border);
   border-radius: 0;
@@ -5191,7 +5191,7 @@ p {
     border-color 0.2s ease;
 }
 
-.filters button:not(.active):hover {
+.filters button:not(.active):not([aria-pressed="true"]):hover {
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -5286,7 +5286,7 @@ p {
 
   .desktop-nav > a,
   .services-nav > button {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .nav-inner {
@@ -5617,7 +5617,7 @@ p {
   }
 
   .info-card {
-    padding: 24px 0;
+    padding: 24px 0 24px 24px;
   }
 
   .contact-layout {
@@ -7648,6 +7648,8 @@ p {
 .page-hero h1 .hero-word {
   display: inline-block;
   margin-right: 0.22em;
+  margin-bottom: -0.14em;
+  padding-bottom: 0.14em;
   overflow: hidden;
   vertical-align: bottom;
 }
@@ -7879,9 +7881,16 @@ p {
   width: max-content;
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--border);
   border-radius: var(--pill-radius);
   background: var(--card);
+  scrollbar-width: none;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-pills button {
@@ -8287,19 +8296,13 @@ p {
     flex-wrap: nowrap;
     gap: 8px;
     overflow-x: auto;
-    padding: 4px var(--page-gutter);
-    border: 0;
-    border-radius: 20px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--pill-radius);
     -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--page-gutter),
-      #000 calc(100% - var(--page-gutter)),
-      transparent
-    );
+    mask-image: none;
   }
 
   .filters.filter-pills::-webkit-scrollbar {

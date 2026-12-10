@@ -310,12 +310,10 @@ export function FilterPill({
       });
     };
     measure();
-    if (typeof button.scrollIntoView === "function") {
-      button.scrollIntoView({
-        inline: "center",
-        block: "nearest",
-        behavior: "auto",
-      });
+    const maxScroll = root.scrollWidth - root.clientWidth;
+    if (maxScroll > 0) {
+      const target = button.offsetLeft - (root.clientWidth - button.offsetWidth) / 2;
+      root.scrollLeft = Math.max(0, Math.min(target, maxScroll));
     }
 
     window.addEventListener("resize", measure);

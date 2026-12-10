@@ -48,7 +48,11 @@ function Projects() {
             selected={selected}
             label="Filter projects"
             onSelect={(option) =>
-              navigate({ to: ".", search: (p) => ({ ...p, category: option }) })
+              navigate({
+                to: ".",
+                search: (p) => ({ ...p, category: option }),
+                resetScroll: false,
+              })
             }
           />
           <div className="project-grid">
