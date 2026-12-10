@@ -6599,7 +6599,7 @@ p {
   background: var(--why-accent);
   transform: scaleX(0);
   transform-origin: left center;
-  animation: why-progress 5500ms linear forwards;
+  animation: why-progress 3500ms linear forwards;
 }
 
 @keyframes why-progress {
