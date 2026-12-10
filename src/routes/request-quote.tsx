@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { pageHead } from "../data/content";
+import { images, pageHead } from "../data/content";
 import { PageHero, Eyebrow } from "../components/site";
 import { EnquiryForm } from "../components/enquiry-form";
 export const Route = createFileRoute("/request-quote")({
@@ -24,6 +24,7 @@ function Quote() {
           </>
         }
         description="Describe your project, property or maintenance needs. Explore the information that helps shape a considered quotation."
+        image={images.residential}
       />
       <section className="section">
         <div className="container contact-layout">

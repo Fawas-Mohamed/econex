@@ -104,19 +104,28 @@ export function Navbar() {
   }, [path]);
   useEffect(() => {
     const header = headerRef.current;
+    const root = document.documentElement;
+    const updateHeaderHeight = () => {
+      const height = header?.getBoundingClientRect().height ?? 0;
+      if (height > 0) root.style.setProperty("--header-h", `${height}px`);
+    };
     const update = () => {
       const current = window.scrollY;
       const previous = lastScrollRef.current;
       const headerHasFocus = headerRef.current?.contains(document.activeElement) ?? false;
 
       setScrolled(current > 35);
-      if (open || mega || headerHasFocus || current <= 400) {
-        setHidden(false);
-      } else if (current > previous) {
-        setHidden(true);
-      } else if (current < previous) {
-        setHidden(false);
-      }
+      const pinned = root.classList.contains("is-explorer-pinned");
+      setHidden(
+        shouldHideHeader({
+          current,
+          previous,
+          open,
+          mega,
+          headerHasFocus,
+          isExplorerPinned: pinned,
+        }),
+      );
       lastScrollRef.current = current;
     };
     const schedule = () => {
@@ -128,13 +137,23 @@ export function Navbar() {
     };
     const showForFocus = () => setHidden(false);
 
+    updateHeaderHeight();
     lastScrollRef.current = window.scrollY;
     update();
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateHeaderHeight);
+    resizeObserver?.observe(header!);
+    const classObserver = new MutationObserver(update);
+    classObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", updateHeaderHeight);
     window.addEventListener("scroll", schedule, { passive: true });
     header?.addEventListener("focusin", showForFocus);
     return () => {
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", updateHeaderHeight);
       header?.removeEventListener("focusin", showForFocus);
+      resizeObserver?.disconnect();
+      classObserver.disconnect();
       if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     };
   }, [mega, open]);
@@ -221,6 +240,25 @@ export function Navbar() {
       </header>
     </>
   );
+}
+
+export function shouldHideHeader({
+  current,
+  previous,
+  open,
+  mega,
+  headerHasFocus,
+  isExplorerPinned,
+}: {
+  current: number;
+  previous: number;
+  open: boolean;
+  mega: boolean;
+  headerHasFocus: boolean;
+  isExplorerPinned: boolean;
+}) {
+  if (isExplorerPinned || open || mega || headerHasFocus || current <= 400) return false;
+  return current > previous;
 }
 
 function ScrollProgress() {

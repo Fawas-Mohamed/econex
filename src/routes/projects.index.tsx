@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { ArrowUpRight } from "lucide-react";
-import { projects, pageHead } from "../data/content";
+import { images, projects, pageHead } from "../data/content";
 import { PageHero, FinalCTA } from "../components/site";
 import { FilterPill, TiltCard } from "../components/motion-blocks";
 export const Route = createFileRoute("/projects/")({
@@ -35,6 +35,7 @@ function Projects() {
           </>
         }
         description="Explore what connected expertise can mean for different properties. These are illustrative scenarios, not verified EcoNex client projects."
+        image={images.villa}
       />
       <section className="section">
         <div className="container">

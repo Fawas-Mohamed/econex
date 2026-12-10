@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useState } from "react";
-import { faqs, pageHead } from "../data/content";
+import { faqs, images, pageHead } from "../data/content";
 import { PageHero, FAQList, FinalCTA } from "../components/site";
 import { FilterPill } from "../components/motion-blocks";
 import { filterFaqItems } from "../lib/faq";
@@ -35,6 +35,7 @@ function FAQs() {
           </>
         }
         description="A little clarity about our services, your property and preparing a request."
+        image={images.why}
       />
       <section className="section">
         <div className="container legal-content">

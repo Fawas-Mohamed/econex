@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, CalendarCheck, Settings2, ShieldCheck } from "luci
 import { pageHead, images } from "../data/content";
 import { PageHero, Eyebrow, SectionHeading, FinalCTA } from "../components/site";
 import { Reveal, RevealGroup } from "../components/reveal";
-import { AnimatedIcon, SpotlightCard, StickySectionNav } from "../components/motion-blocks";
+import { AnimatedIcon, SpotlightCard } from "../components/motion-blocks";
 import { BeforeAfterComparison } from "../components/before-after-comparison";
 export const Route = createFileRoute("/maintenance")({
   head: () =>
@@ -48,14 +48,6 @@ function Maintenance() {
         description="Stay ahead of wear, recurring faults and unexpected disruption with a considered approach to property maintenance."
         image={images.maintenance}
         scrollCue
-      />
-      <StickySectionNav
-        items={[
-          { id: "maintain", label: "Maintain what matters" },
-          { id: "rhythm", label: "Maintenance rhythm" },
-          { id: "comparison", label: "Before & after" },
-          { id: "proactive", label: "Proactive perspective" },
-        ]}
       />
       <section id="maintain" className="section">
         <div className="container content-two">

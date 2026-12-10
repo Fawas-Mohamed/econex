@@ -923,9 +923,9 @@ export default function BuildingScene({
       data-testid="building-scene"
       ref={wrapper}
       data-camera-state="moving"
-      onWheelCapture={scrollDriven ? undefined : (event) => event.stopPropagation()}
     >
       <Canvas
+        style={{ width: "100%", height: "100%" }}
         frameloop="demand"
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}

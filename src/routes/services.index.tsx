@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { useState } from "react";
-import { services, pageHead } from "../data/content";
+import { images, services, pageHead } from "../data/content";
 import { PageHero, ServiceGrid, FinalCTA, Process, SectionHeading } from "../components/site";
 import { FilterPill, Marquee } from "../components/motion-blocks";
 import { ServiceShowcase } from "../components/service-showcase";
@@ -47,6 +47,7 @@ function Services() {
           </>
         }
         description="One professional approach. Eight essential services. Explore how EcoNex can help care for your home or business."
+        image={images.architecture}
       />
       <Marquee items={services.map((service) => service.title)} />
       <section className="section">

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { pageHead } from "../data/content";
+import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { BookingWizard } from "../components/booking-wizard";
 export const Route = createFileRoute("/book-service")({
@@ -26,6 +26,7 @@ function Book() {
           </>
         }
         description="Tell us about your requirement through this seven-step demonstration. Nothing is sent and no appointment is reserved."
+        image={images.maintenance}
       />
       <section className="section">
         <div className="container">

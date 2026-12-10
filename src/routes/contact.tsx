@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { MapPin, ArrowUpRight, Phone, MessageCircle, Mail, Copy } from "lucide-react";
-import { pageHead } from "../data/content";
+import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { EnquiryForm } from "../components/enquiry-form";
 import { AnimatedIcon, SpotlightCard } from "../components/motion-blocks";
@@ -47,6 +47,7 @@ function Contact() {
           </>
         }
         description="Tell us about your space and the support you need. Get in touch directly, or explore the demonstration enquiry form."
+        image={images.residential}
       />
       <section className="section">
         <div className="container contact-layout">

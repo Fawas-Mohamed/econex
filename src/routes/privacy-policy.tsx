@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageHead } from "../data/content";
+import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { LegalReading } from "../components/legal-reading";
 export const Route = createFileRoute("/privacy-policy")({
@@ -17,6 +17,7 @@ function Privacy() {
         label="WEBSITE INFORMATION"
         title="Privacy Policy"
         description="Information about how this demonstration handles the information you enter."
+        image={images.architecture}
       />
       <section className="section">
         <div className="container">

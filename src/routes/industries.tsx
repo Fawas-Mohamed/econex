@@ -1,5 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import {
   Home,
   Building2,
@@ -11,10 +17,16 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { industryServices, pageHead, services } from "../data/content";
+import { images, industryServices, pageHead, services } from "../data/content";
 import { PageHero, SectionHeading, FinalCTA } from "../components/site";
 import { AnimatedIcon } from "../components/motion-blocks";
 import { getIndustryNextIndex, shouldAutoCycle } from "../lib/industry";
+import homesImage from "../assets/residential.webp";
+import officesImage from "../assets/commercial.png";
+import retailImage from "../assets/proj-retail.png";
+import hospitalityImage from "../assets/cta-night.png";
+import facilitiesImage from "../assets/hero-building.png";
+import foodImage from "../assets/proj-kitchen.png";
 export const Route = createFileRoute("/industries")({
   head: () =>
     pageHead(
@@ -29,31 +41,37 @@ function Industries() {
       title: "Homes & apartments",
       text: "Everyday comfort, reliable water systems and considered electrical maintenance.",
       icon: Home,
+      image: homesImage,
     },
     {
       title: "Offices & workplaces",
       text: "Cooling, ventilation and essential building systems for productive environments.",
       icon: Building2,
+      image: officesImage,
     },
     {
       title: "Retail & commercial",
       text: "Property care that considers customer-facing spaces and business needs.",
       icon: Store,
+      image: retailImage,
     },
     {
       title: "Hospitality properties",
       text: "Maintenance requirements for guest comfort and everyday operations.",
       icon: Hotel,
+      image: hospitalityImage,
     },
     {
       title: "Facilities & warehouses",
       text: "Coordinated inspections and equipment maintenance for working facilities.",
       icon: Warehouse,
+      image: facilitiesImage,
     },
     {
       title: "Food & beverage spaces",
       text: "Refrigeration, airflow and essential system requirements in food service environments.",
       icon: Utensils,
+      image: foodImage,
     },
   ];
   const [active, setActive] = useState(0);
@@ -97,6 +115,7 @@ function Industries() {
           </>
         }
         description="Every building has its own requirements. Explore how engineering and maintenance services can support different residential and commercial environments."
+        image={images.architecture}
       />
       <section className="section">
         <div className="container">
@@ -140,6 +159,11 @@ function Industries() {
             </div>
             <div
               className="industry-panel"
+              style={
+                {
+                  "--industry-image": `url("${activeSpace.image}")`,
+                } as CSSProperties
+              }
               role="tabpanel"
               id={`industry-panel-${active}`}
               aria-labelledby={`industry-tab-${active}`}

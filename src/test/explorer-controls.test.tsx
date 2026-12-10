@@ -1,11 +1,25 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ModelControls } from "../components/building-explorer";
+import {
+  BuildingExplorer,
+  ModelControls,
+  ServiceNavigation,
+} from "../components/building-explorer";
+
+const mockUseMediaQuery = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
   ClientOnly: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
+
+vi.mock("../hooks/use-media-query", () => ({
+  useMediaQuery: mockUseMediaQuery,
+}));
+
+vi.mock("../lib/webgl", () => ({
+  webglAvailable: () => false,
 }));
 
 describe("ModelControls", () => {
@@ -31,5 +45,70 @@ describe("ModelControls", () => {
     expect(screen.getByRole("button", { name: "Separate floors" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Isolate system" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Reset camera" })).toBeInTheDocument();
+  });
+
+  describe("ServiceNavigation", () => {
+    it("moves focus with arrow, Home and End keys", () => {
+      render(<ServiceNavigation selected={null} step={0} onSelect={vi.fn()} />);
+      const buttons = screen.getAllByRole("button");
+
+      buttons[0]!.focus();
+      fireEvent.keyDown(buttons[0]!, { key: "ArrowDown" });
+      expect(buttons[1]).toHaveFocus();
+
+      fireEvent.keyDown(buttons[1]!, { key: "End" });
+      expect(buttons[5]).toHaveFocus();
+
+      fireEvent.keyDown(buttons[5]!, { key: "Home" });
+      expect(buttons[0]).toHaveFocus();
+    });
+
+    it("shows Overview at step zero and n / 6 afterward", () => {
+      const { rerender } = render(
+        <ServiceNavigation selected={null} step={0} onSelect={vi.fn()} />,
+      );
+      expect(screen.getByText("Overview")).toBeInTheDocument();
+
+      rerender(<ServiceNavigation selected={null} step={3} onSelect={vi.fn()} />);
+      expect(screen.getByText("3 / 6")).toBeInTheDocument();
+    });
+
+    it("renders number, icon chip and label as separate row elements", () => {
+      render(<ServiceNavigation selected={null} step={0} onSelect={vi.fn()} />);
+      const row = screen.getByRole("button", { name: /HVAC/ });
+      expect(row.querySelector(".tour-rail__number")).toHaveTextContent("01");
+      expect(row.querySelector(".tour-rail__icon")).toBeInTheDocument();
+      expect(row.querySelector(".tour-rail__label")).toHaveTextContent("HVAC");
+    });
+  });
+
+  describe("BuildingExplorer tap mode", () => {
+    it("renders below 700px without sentinels", () => {
+      render(<BuildingExplorer />);
+      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
+      expect(screen.queryByTestId("explorer-sentinel")).not.toBeInTheDocument();
+    });
+
+    describe("BuildingExplorer stage", () => {
+      it("renders model, rail, info, controls and footer as direct grid children", () => {
+        mockUseMediaQuery.mockReturnValue(true);
+        render(<BuildingExplorer />);
+
+        const model = screen.getByTestId("building-viewer");
+        const rail = screen.getByRole("navigation", { name: "Explore building systems" });
+        const info = screen.getByRole("complementary");
+        const controls = screen.getByRole("button", { name: "Explore building" }).parentElement;
+        const footer = screen.getByRole("button", { name: "Skip the tour" }).parentElement;
+
+        expect(model.parentElement).toHaveClass("explorer-workspace");
+        expect(rail.parentElement).toHaveClass("explorer-workspace");
+        expect(info.parentElement).toHaveClass("explorer-workspace");
+        expect(controls).toHaveClass("tour-controls");
+        expect(controls?.parentElement).toHaveClass("explorer-workspace");
+        expect(footer).toHaveClass("tour-footer");
+        expect(footer?.parentElement).toHaveClass("explorer-workspace");
+        mockUseMediaQuery.mockReturnValue(false);
+      });
+    });
   });
 });

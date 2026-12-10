@@ -7,7 +7,6 @@ import {
   AnimatedIcon,
   CountUp,
   SpotlightCard,
-  StickySectionNav,
 } from "../components/motion-blocks";
 import { BuildingMoment } from "../components/building-moment";
 import { services } from "../data/content";
@@ -34,15 +33,6 @@ function About() {
         description="Professional engineering and maintenance support for the spaces where life and business happen."
         image={images.architecture}
         scrollCue
-      />
-      <StickySectionNav
-        items={[
-          { id: "perspective", label: "Perspective" },
-          { id: "principles", label: "Principles" },
-          { id: "connected-systems", label: "Connected systems" },
-          { id: "process", label: "Process" },
-          { id: "people", label: "People" },
-        ]}
       />
       <section id="perspective" className="section">
         <div className="container content-two">

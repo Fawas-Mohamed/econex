@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageHead } from "../data/content";
+import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { LegalReading } from "../components/legal-reading";
 export const Route = createFileRoute("/terms")({
@@ -17,6 +17,7 @@ function Terms() {
         label="WEBSITE INFORMATION"
         title="Terms & Conditions"
         description="Please understand the scope of this demonstration before preparing a request."
+        image={images.architecture}
       />
       <section className="section">
         <div className="container">

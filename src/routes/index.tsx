@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus, ArrowRight } from "lucide-react";
-import { images, pageHead, projects, faqs } from "../data/content";
+import { images, pageHead, faqs } from "../data/content";
 import { Eyebrow, SectionHeading, FinalCTA, FAQList, Process, TrustBar } from "../components/site";
 import { BuildingExplorer } from "../components/building-explorer";
 import { BeforeAfterComparison } from "../components/before-after-comparison";
@@ -41,7 +41,7 @@ function Home() {
           <BuildingExplorer />
         </div>
       </section>
-      <section className="section services-section">
+      <section id="services" className="section services-section">
         <div className="container">
           <SectionHeading
             label="WHAT WE DO"
@@ -128,81 +128,7 @@ function Home() {
           </Reveal>
         </RevealGroup>
       </section>
-      <section className="section">
-        <div className="container">
-          <SectionHeading
-            label="SPACES & POSSIBILITIES"
-            title={
-              <>
-                Our expertise.
-                <br />
-                <em>In perspective.</em>
-              </>
-            }
-            description="Illustrative project scenarios — not verified EcoNex client projects."
-          >
-            <Link to="/projects" className="text-link">
-              Explore projects <ArrowUpRight size={18} />
-            </Link>
-          </SectionHeading>
-          <div className="project-grid">
-            <RevealGroup>
-              {projects.slice(0, 2).map((p) => (
-                <Reveal
-                  as={Link}
-                  to="/projects/$slug"
-                  params={{ slug: p.slug }}
-                  className="project-card"
-                  variant="up"
-                  key={p.slug}
-                >
-                  <img src={p.image} alt={p.title} loading="lazy" width="1024" height="768" />
-                  <div>
-                    <span className="technical-label">{p.property} / ILLUSTRATIVE CONCEPT</span>
-                    <h3>
-                      {p.title}
-                      <ArrowUpRight size={24} />
-                    </h3>
-                  </div>
-                </Reveal>
-              ))}
-            </RevealGroup>
-          </div>
-        </div>
-      </section>
       <BeforeAfterComparison />
-      <section className="section">
-        <Reveal as="div" variant="up" className="container people-grid">
-          <div>
-            <Eyebrow>THE PEOPLE BEHIND THE WORK</Eyebrow>
-            <h2>
-              Human expertise.
-              <br />
-              <em>Thoughtful service.</em>
-            </h2>
-            <p>
-              Meet the professionals behind EcoNex. Official team profiles and photographs will be
-              shared here once approved.
-            </p>
-            <Link to="/about" className="text-link">
-              About our approach <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          <Reveal as="div" variant="up" className="review-empty">
-            <span className="quote-mark">“</span>
-            <Eyebrow>CUSTOMER PERSPECTIVES</Eyebrow>
-            <h3>
-              Real experiences.
-              <br />
-              Real confidence.
-            </h3>
-            <p>
-              We believe feedback should speak for itself. Verified customer reviews are awaiting
-              approval — no sample reviews presented as real.
-            </p>
-          </Reveal>
-        </Reveal>
-      </section>
       <section className="expertise-strip">
         <img
           src={images.electrical}
