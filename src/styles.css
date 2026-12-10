@@ -8879,6 +8879,10 @@ main {
 }
 
 /* SERVICES */
+.service-filter-section {
+  padding-top: clamp(48px, 5vw, 72px);
+}
+
 .service-toolbar {
   display: flex;
   align-items: center;

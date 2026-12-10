@@ -39,10 +39,6 @@ function Projects() {
       />
       <section className="section">
         <div className="container">
-          <div className="draft-notice">
-            Illustrative concepts only. Official project photographs, client details, outcomes and
-            testimonials await approval.
-          </div>
           <FilterPill
             options={options}
             selected={selected}

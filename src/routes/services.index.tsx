@@ -60,7 +60,7 @@ function Services() {
         image={images.architecture}
       />
       <Marquee items={services.map((service) => service.title)} />
-      <section className="section">
+      <section className="section service-filter-section">
         <div className="container">
           <div className="service-toolbar">
             <FilterPill

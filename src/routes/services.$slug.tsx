@@ -3,7 +3,7 @@ import { Check, ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { services, pageHead } from "../data/content";
 import { PageHero, FinalCTA, SectionHeading, ServiceGrid, Process } from "../components/site";
 import { Reveal, RevealGroup } from "../components/reveal";
-import { AnimatedIcon, SpotlightCard, StickySectionNav } from "../components/motion-blocks";
+import { AnimatedIcon, SpotlightCard } from "../components/motion-blocks";
 import { BuildingMoment } from "../components/building-moment";
 import { explorerChapters } from "../lib/explorer-chapters";
 export const Route = createFileRoute("/services/$slug")({
@@ -61,15 +61,6 @@ function Detail() {
         }
         watermark={s.number}
         scrollCue
-      />
-      <StickySectionNav
-        items={[
-          { id: "overview", label: "Overview" },
-          { id: "capabilities", label: "Capabilities" },
-          { id: "support", label: "When to get support" },
-          { id: "approach", label: "Approach" },
-          { id: "related", label: "Related" },
-        ]}
       />
       <section id="overview" className="section">
         <div className="container content-two">
@@ -169,9 +160,6 @@ function Detail() {
           <ServiceGrid items={services.filter((x) => x.slug !== s.slug).slice(0, 4)} />
         </div>
       </section>
-      <blockquote className="service-pullquote container">
-        <p>{s.benefit}</p>
-      </blockquote>
       <nav className="service-pagination container" aria-label="Previous and next services">
         <Link to="/services/$slug" params={{ slug: previous.slug }}>
           <ArrowLeft size={19} />
