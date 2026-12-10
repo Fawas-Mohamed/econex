@@ -78,7 +78,7 @@ function Industries() {
     }
     const timer = window.setInterval(
       () => setActive((current) => (current + 1) % spaces.length),
-      6000,
+      3500,
     );
     return () => window.clearInterval(timer);
   }, [paused, spaces.length]);
