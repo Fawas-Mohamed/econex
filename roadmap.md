@@ -1,4 +1,4 @@
-# EcoNex website
+# EverBreeze Comfort website
 
 - [x] Establish brand, themes, navigation and photography.
 - [x] Complete homepage and interactive building prototype.
@@ -18,7 +18,7 @@
 ## Step 1 — Branding, navigation, About Us and homepage
 
 - [x] Restructure desktop and mobile navigation; add Projects emphasis and a temporary Scope Estimator page.
-- [x] Consolidate Who We Are, Why EcoNex and Our Approach on About Us.
+- [x] Consolidate Who We Are, Why EverBreeze Comfort and Our Approach on About Us.
 - [x] Prepare five approved-slogan support with an existing-message fallback; add a responsive service proof strip, canonical service ticker and separate emergency dispatch interaction.
 - [x] Add four homepage destinations and pending client-information structures without sample claims or logos.
 - [x] Run lint, tests and production build; see `PROJECT_AUDIT.md` for exact results and the remaining pre-existing validation failure.
@@ -46,5 +46,14 @@
 - [x] Correct the short Canadian phone test fixture and validate formatted NANP plus international numbers while rejecting incomplete values.
 - [x] Document the absence of the Targeted Preventative Maintenance Program form; no Emergency Coverage field or replacement form was created.
 - [x] Run lint, tests, build and diff checks; see `PROJECT_AUDIT.md` for exact results.
-- [ ] Obtain EcoNex confirmation for emergency dispatch number and coverage, equipment choices, official contact details, and any additional form fields.
+- [ ] Obtain EverBreeze Comfort confirmation for emergency dispatch number and coverage, equipment choices, official contact details, and any additional form fields.
 - [ ] Verify responsive form layouts, keyboard behavior and focus in a browser at 320, 375, 390, 768, 1024, 1366 and 1440px.
+
+## EverBreeze Comfort brand migration
+
+- [x] Replace public-facing EcoNex brand copy and metadata with EverBreeze Comfort.
+- [x] Integrate the supplied light and dark EBC logo variants through a reusable theme-aware logo component.
+- [x] Update central brand-related navy and teal design tokens.
+- [x] Remove the legacy favicon reference; lint, test and production build verification has completed.
+- [ ] Supply an approved symbol-only favicon/application-icon asset. The supplied logo artwork is a full wordmark and no suitable symbol-only source is currently present.
+- [ ] Complete browser/viewport visual verification at 320, 375, 390, 768, 1024, 1366 and 1440px.

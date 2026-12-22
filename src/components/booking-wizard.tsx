@@ -143,7 +143,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
     <>
       <div className="draft-notice">
         Demonstration only. Information and image previews stay in this page temporarily. Nothing is
-        uploaded, saved or delivered to EcoNex.
+        uploaded, saved or delivered to EverBreeze Comfort.
       </div>
       <div className="wizard-layout">
         <aside className="wizard-sidebar">

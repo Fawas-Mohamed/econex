@@ -230,7 +230,9 @@ export function FanCoilQuoteForm() {
                 </option>
               ))}
             </select>
-            <small>Equipment choices are provisional and await EcoNex confirmation.</small>
+            <small>
+              Equipment choices are provisional and await EverBreeze Comfort confirmation.
+            </small>
             {error("equipment")}
           </label>
           {data.equipment === "other" && (

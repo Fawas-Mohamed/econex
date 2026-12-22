@@ -127,7 +127,7 @@ export function WhyShowcase() {
         <div className="why-showcase-copy">
           <div className="eyebrow">
             <span />
-            WHY ECONEX
+            WHY EBC
           </div>
           <h2>
             A connected view of your property.
@@ -135,8 +135,8 @@ export function WhyShowcase() {
             <em>Start with understanding.</em>
           </h2>
           <p className="section-intro">
-            Explore EcoNex’s HVAC and building service offering, with an approach that starts by
-            understanding the property and the work required.
+            Explore EverBreeze Comfort’s HVAC and building service offering, with an approach that
+            starts by understanding the property and the work required.
           </p>
           <Link to="/services" className="text-link">
             Explore services <ArrowUpRight size={18} />
@@ -146,7 +146,7 @@ export function WhyShowcase() {
         <div
           className="why-showcase-visual"
           aria-live={paused ? "polite" : "off"}
-          aria-label="Why EcoNex showcase"
+          aria-label="Why EverBreeze Comfort showcase"
         >
           <span className="sr-only" role="status">
             Slide {active + 1} of {whyPoints.length}: {activePoint.title}
@@ -188,7 +188,7 @@ export function WhyShowcase() {
                   <div className="why-card-content">
                     <span className="why-card-label">
                       <Compass size={15} aria-hidden="true" />
-                      WHY ECONEX / {point.number}
+                      WHY EBC / {point.number}
                     </span>
                     <h3>{point.title}</h3>
                   </div>
@@ -205,7 +205,7 @@ export function WhyShowcase() {
                 </defs>
                 <text>
                   <textPath href="#why-showcase-ring" startOffset="2%">
-                    ECONEX · ENGINEERING BETTER LIVING ·
+                    EBC · ENGINEERING BETTER LIVING ·
                   </textPath>
                 </text>
               </svg>
@@ -240,7 +240,7 @@ export function WhyShowcase() {
           </div>
         </div>
 
-        <div className="why-showcase-list" aria-label="Why EcoNex points">
+        <div className="why-showcase-list" aria-label="Why EverBreeze Comfort points">
           {whyPoints.map((point, index) => {
             const isActive = active === index;
             const style = { "--why-accent": point.accent } as AccentStyle;

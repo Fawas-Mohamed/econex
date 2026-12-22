@@ -150,7 +150,10 @@ export function HeroStory() {
   }, []);
 
   return (
-    <section className="home-hero story-hero" aria-label="EcoNex building systems story">
+    <section
+      className="home-hero story-hero"
+      aria-label="EverBreeze Comfort building systems story"
+    >
       <section ref={heroRef} className="story-panel story-panel--intro">
         <img
           ref={posterRef}
@@ -240,7 +243,10 @@ export function HeroStory() {
         </div>
       </section>
 
-      <section className="home-service-proof-strip" aria-label="EcoNex service highlights">
+      <section
+        className="home-service-proof-strip"
+        aria-label="EverBreeze Comfort service highlights"
+      >
         <div className="container home-service-proof-grid">
           {serviceProofItems.map(({ icon: Icon, title, description }) => (
             <article className="home-service-proof-item" key={title}>
@@ -259,7 +265,7 @@ export function HeroStory() {
       <section
         className="home-service-marquee"
         role="region"
-        aria-label="Available EcoNex HVAC services"
+        aria-label="Available EverBreeze Comfort HVAC services"
         tabIndex={0}
       >
         <div className="home-service-marquee-track">

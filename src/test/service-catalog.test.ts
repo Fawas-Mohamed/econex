@@ -6,7 +6,7 @@ import {
   services,
 } from "../data/content";
 
-describe("EcoNex service catalogue", () => {
+describe("EverBreeze Comfort service catalogue", () => {
   it("exposes the four approved top-level categories", () => {
     expect(serviceCategories.map(({ title }) => title)).toEqual([
       "In-Suite Maintenance",

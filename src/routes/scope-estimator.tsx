@@ -7,7 +7,7 @@ export const Route = createFileRoute("/scope-estimator")({
   head: () =>
     pageHead(
       "Scope Estimator",
-      "Explore the EcoNex condominium HVAC enquiry process and prepare a local demonstration scope.",
+      "Explore the EverBreeze Comfort condominium HVAC enquiry process and prepare a local demonstration scope.",
     ),
   component: ScopeEstimatorPage,
 });

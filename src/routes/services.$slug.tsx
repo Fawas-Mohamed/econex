@@ -33,10 +33,10 @@ export const Route = createFileRoute("/services/$slug")({
           : "Service not found",
       loaderData?.kind === "category"
         ? (serviceCategories.find((category) => category.slug === loaderData.slug)?.description ??
-            "Explore EcoNex services.")
+            "Explore EverBreeze Comfort services.")
         : loaderData?.kind === "service"
           ? loaderData.service.description
-          : "Explore EcoNex services.",
+          : "Explore EverBreeze Comfort services.",
     ),
   component: Detail,
   notFoundComponent: () => (
@@ -296,9 +296,9 @@ function FanCoilMaintenance() {
             </p>
           </section>
           <div className="draft-notice" style={{ marginTop: 24 }}>
-            EcoNex’s original field checklist and approved maintenance scope were not present in the
-            supplied repository. This adapted reference process must be confirmed against the
-            company checklist before being treated as a field procedure.
+            EverBreeze Comfort’s original field checklist and approved maintenance scope were not
+            present in the supplied repository. This adapted reference process must be confirmed
+            against the company checklist before being treated as a field procedure.
           </div>
           <div className="button-row">
             <Link to="/request-quote/fan-coil-maintenance" className="button">

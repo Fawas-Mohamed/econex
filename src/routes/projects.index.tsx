@@ -11,7 +11,7 @@ export const Route = createFileRoute("/projects/")({
   head: () =>
     pageHead(
       "Projects & Possibilities",
-      "Explore illustrative engineering and building maintenance scenarios. Verified EcoNex projects await approval.",
+      "Explore illustrative engineering and building maintenance scenarios. Verified EverBreeze Comfort projects await approval.",
     ),
   component: Projects,
 });
@@ -34,7 +34,7 @@ function Projects() {
             <em>In real-world context.</em>
           </>
         }
-        description="Explore what connected expertise can mean for different properties. These are illustrative scenarios, not verified EcoNex client projects."
+        description="Explore what connected expertise can mean for different properties. These are illustrative scenarios, not verified EverBreeze Comfort client projects."
         image={images.villa}
       />
       <section className="section">

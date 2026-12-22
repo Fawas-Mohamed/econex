@@ -1,4 +1,3 @@
-import logo from "../assets/econex-logo.png.asset.json";
 import architecture from "../assets/hero-building.png";
 import hvac from "../assets/svc-hvac.webp";
 import maintenance from "../assets/svc-building-maintenance.webp";
@@ -10,7 +9,6 @@ import villa from "../assets/proj-villa.png";
 import { AirVent, Droplets, Building2, Wind, Wrench, Settings2 } from "lucide-react";
 export const images = {
   architecture,
-  logo: logo.url,
   hvac,
   electrical: installationRepair,
   maintenance,
@@ -33,7 +31,7 @@ export const serviceCategories = [
     title: "Preventive Maintenance",
     short: "A planned approach to equipment care.",
     description:
-      "Discuss a maintenance program for your property. The exact building-wide service classification is awaiting EcoNex confirmation.",
+      "Discuss a maintenance program for your property. The exact building-wide service classification is awaiting EverBreeze Comfort confirmation.",
     image: maintenance,
     icon: Building2,
   },
@@ -92,7 +90,7 @@ export const services = [
     "Fan Coil Preventive Maintenance",
     "in-suite-maintenance",
     "Keep your in-suite fan coil clean, checked and ready for seasonal use.",
-    "A maintenance visit can include accessible filter and grille care, coil and drain inspection, airflow checks and a clear record of observed conditions. Final scope depends on the equipment and approved EcoNex procedures.",
+    "A maintenance visit can include accessible filter and grille care, coil and drain inspection, airflow checks and a clear record of observed conditions. Final scope depends on the equipment and approved EverBreeze Comfort procedures.",
     hvac,
     AirVent,
     [
@@ -146,7 +144,7 @@ export const services = [
     "ERV Preventive Maintenance",
     "in-suite-maintenance",
     "Support the condition and airflow of an in-suite energy recovery ventilator.",
-    "ERV maintenance can include filter and core review, accessible condensate care, fan inspection and control observations, subject to the unit manufacturer's instructions and approved EcoNex scope.",
+    "ERV maintenance can include filter and core review, accessible condensate care, fan inspection and control observations, subject to the unit manufacturer's instructions and approved EverBreeze Comfort scope.",
     ventilation,
     Wind,
     [
@@ -297,7 +295,7 @@ export const services = [
     "Emergency HVAC Repair",
     "repair-and-services",
     "Describe an urgent HVAC issue and request contact about next steps.",
-    "For immediate danger, follow building emergency procedures and contact local emergency services. Website enquiries are demonstrations and are not monitored dispatch; urgent availability must be confirmed directly with EcoNex.",
+    "For immediate danger, follow building emergency procedures and contact local emergency services. Website enquiries are demonstrations and are not monitored dispatch; urgent availability must be confirmed directly with EverBreeze Comfort.",
     hvac,
     Wrench,
     [
@@ -400,7 +398,7 @@ export const whyPoints = [
     id: "building-maintenance-services",
     number: "05",
     title: "A preventive approach",
-    description: "Discuss a planned maintenance approach for the property with EcoNex.",
+    description: "Discuss a planned maintenance approach for the property with EverBreeze Comfort.",
     image: maintenance,
     accent: "#8acfc0",
   },
@@ -469,8 +467,8 @@ export const industryServices = {
 export const faqs = [
   {
     category: "General",
-    q: "What services does EcoNex offer?",
-    a: "EcoNex service enquiries cover in-suite maintenance, preventive maintenance, project solutions, and repair and services. The exact scope should be confirmed for each property.",
+    q: "What services does EverBreeze Comfort offer?",
+    a: "EverBreeze Comfort service enquiries cover in-suite maintenance, preventive maintenance, project solutions, and repair and services. The exact scope should be confirmed for each property.",
   },
   {
     category: "General",
@@ -500,20 +498,20 @@ export const faqs = [
   {
     category: "Booking",
     q: "Does this website confirm an appointment?",
-    a: "No. This is a frontend demonstration. You can prepare and review a request, but it is not sent to EcoNex and no appointment is reserved.",
+    a: "No. This is a frontend demonstration. You can prepare and review a request, but it is not sent to EverBreeze Comfort and no appointment is reserved.",
   },
   {
     category: "Commercial services",
     q: "Can I request a quote for several systems?",
-    a: "Yes. The quote demonstration lets you describe a multi-system project or maintenance requirement. A real scope and quotation would need to be agreed directly with EcoNex.",
+    a: "Yes. The quote demonstration lets you describe a multi-system project or maintenance requirement. A real scope and quotation would need to be agreed directly with EverBreeze Comfort.",
   },
 ];
 export function pageHead(title: string, description: string) {
   return {
     meta: [
-      { title: `${title} | EcoNex Air Systems` },
+      { title: `${title} | EverBreeze Comfort` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} | EcoNex Air Systems` },
+      { property: "og:title", content: `${title} | EverBreeze Comfort` },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

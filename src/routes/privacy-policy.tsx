@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacy-policy")({
   head: () =>
     pageHead(
       "Privacy Policy",
-      "Privacy information for the EcoNex frontend demonstration website.",
+      "Privacy information for the EverBreeze Comfort frontend demonstration website.",
     ),
   component: Privacy,
 });
@@ -31,13 +31,13 @@ function Privacy() {
             <p>
               Service requests, quote enquiries and contact forms on this website are
               demonstrations. Information entered in them is held temporarily in the page and is not
-              submitted to EcoNex. Reloading or leaving the form clears that demonstration
-              information.
+              submitted to EverBreeze Comfort. Reloading or leaving the form clears that
+              demonstration information.
             </p>
             <h2>Image attachments</h2>
             <p>
               Images selected in the booking demonstration are previewed on your device. They are
-              not uploaded to EcoNex or stored by this website’s booking form.
+              not uploaded to EverBreeze Comfort or stored by this website’s booking form.
             </p>
             <h2>Theme preference</h2>
             <p>
@@ -58,7 +58,7 @@ function Privacy() {
             </p>
             <h2>Contact</h2>
             <p>
-              EcoNex Air Systems. General phone:{" "}
+              EverBreeze Comfort. General phone:{" "}
               <a href={`tel:${clientConfig.contactPhone.e164}`}>
                 {clientConfig.contactPhone.display}
               </a>

@@ -75,7 +75,7 @@ export function CategoryLanding({ category }: { category: ServiceCategory }) {
                 <p>
                   Preventive maintenance begins with understanding the equipment, access
                   requirements and priorities of the building. A specific program and schedule
-                  should be agreed with EcoNex for each property.
+                  should be agreed with EverBreeze Comfort for each property.
                 </p>
               </div>
               <div>
@@ -100,8 +100,8 @@ export function CategoryLanding({ category }: { category: ServiceCategory }) {
             <ServiceGrid items={categoryServices} />
           ) : (
             <div className="draft-notice">
-              No additional approved services are currently classified here. Contact EcoNex to
-              discuss your property’s requirements and confirm service availability.
+              No additional approved services are currently classified here. Contact EverBreeze
+              Comfort to discuss your property’s requirements and confirm service availability.
             </div>
           )}
         </div>

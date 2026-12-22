@@ -6,7 +6,7 @@ export const Route = createFileRoute("/services/")({
   head: () =>
     pageHead(
       "Services",
-      "Explore EcoNex in-suite maintenance, preventive maintenance, project solutions, and repair services.",
+      "Explore EverBreeze Comfort in-suite maintenance, preventive maintenance, project solutions, and repair services.",
     ),
   component: ServiceCatalog,
 });

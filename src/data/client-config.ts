@@ -21,4 +21,4 @@ export const propertyClassifications = ["High-Rise Residential", "Commercial Uni
 export type PropertyClassification = (typeof propertyClassifications)[number];
 
 export const prototypeCompletionMessage =
-  "Thank you for exploring the EcoNex enquiry experience. This is a demonstration form. Your information has not been sent or saved, and no service request or appointment has been created.";
+  "Thank you for exploring the EverBreeze Comfort enquiry experience. This is a demonstration form. Your information has not been sent or saved, and no service request or appointment has been created.";

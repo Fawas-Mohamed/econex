@@ -12,7 +12,7 @@ export const Route = createFileRoute("/projects/$slug")({
   head: ({ loaderData }) =>
     pageHead(
       loaderData?.title ?? "Project not found",
-      loaderData?.description ?? "Illustrative EcoNex project scenarios.",
+      loaderData?.description ?? "Illustrative EverBreeze Comfort project scenarios.",
     ),
   component: Detail,
   notFoundComponent: () => (
@@ -51,8 +51,8 @@ function Detail() {
       <section className="section">
         <div className="container">
           <div className="draft-notice">
-            This is an illustrative scenario, not a completed EcoNex project. No client, outcome,
-            date or project result is implied.
+            This is an illustrative scenario, not a completed EverBreeze Comfort project. No client,
+            outcome, date or project result is implied.
           </div>
           <div className="content-two">
             <div>
