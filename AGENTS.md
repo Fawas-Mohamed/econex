@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## EcoNex architecture
+## EverBreeze Comfort architecture
 - Keep the TanStack Start file router and root shared layout; all page navigation uses typed router links for reliable SSR.
 - Store the fixed, approved service and illustrative project content in src/data/content.ts; keep invented company facts out of the content.
 - Shared page elements live in src/components/site.tsx, with theme colors in src/styles.css so both themes use the same layout.

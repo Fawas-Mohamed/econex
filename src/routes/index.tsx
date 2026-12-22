@@ -22,11 +22,11 @@ function Home() {
       <TrustBar />
       <section
         className="section home-destinations"
-        aria-label="EcoNex information and destinations"
+        aria-label="EverBreeze Comfort information and destinations"
       >
         <div className="container">
           <SectionHeading
-            label="DISCOVER ECONEX"
+            label="DISCOVER EBC"
             title={
               <>
                 Property care, <em>made clearer.</em>
@@ -36,73 +36,145 @@ function Home() {
           />
           <div className="home-destination-grid">
             <Link to="/about" className="home-destination-card">
-              <img
-                src={images.architecture}
-                alt="Modern building exterior"
-                loading="lazy"
-                width="800"
-                height="560"
-              />
-              <div>
-                <span>01 / ABOUT US</span>
-                <h3>Who we are</h3>
-                <p>Meet EcoNex Air Systems and explore our connected building service portfolio.</p>
-                <b>
-                  About EcoNex <ArrowUpRight size={18} />
-                </b>
+              <div className="home-destination-card-inner">
+                <div className="home-destination-card-face home-destination-card-front">
+                  <img
+                    src={images.architecture}
+                    alt="Modern building exterior"
+                    loading="lazy"
+                    width="800"
+                    height="560"
+                  />
+                  <div className="home-destination-card-copy">
+                    <span>01 / ABOUT US</span>
+                    <h3>Who we are</h3>
+                    <p>
+                      Meet EverBreeze Comfort and explore our connected building service portfolio.
+                    </p>
+                    <b>
+                      About EverBreeze Comfort <ArrowUpRight size={18} />
+                    </b>
+                  </div>
+                </div>
+                <div className="home-destination-card-face home-destination-card-back">
+                  <span>01 / ABOUT US</span>
+                  <h3>Who we are</h3>
+                  <p>
+                    Meet EverBreeze Comfort and explore our connected building service portfolio.
+                  </p>
+                  <p>Discover our team, services and connected approach to property care.</p>
+                  <b>
+                    Explore EverBreeze Comfort <ArrowUpRight size={18} />
+                  </b>
+                </div>
               </div>
             </Link>
             <Link to="/about" hash="why-econex" className="home-destination-card">
-              <img
-                src={images.why}
-                alt="Building maintenance equipment"
-                loading="lazy"
-                width="800"
-                height="560"
-              />
-              <div>
-                <span>02 / WHY ECONEX</span>
-                <h3>A connected approach</h3>
-                <p>See how our service offering and approach fit together.</p>
-                <b>
-                  Why EcoNex <ArrowUpRight size={18} />
-                </b>
+              <div className="home-destination-card-inner">
+                <div className="home-destination-card-face home-destination-card-front">
+                  <img
+                    src={images.why}
+                    alt="Building maintenance equipment"
+                    loading="lazy"
+                    width="800"
+                    height="560"
+                  />
+                  <div className="home-destination-card-copy">
+                    <span>02 / WHY EBC</span>
+                    <h3>A connected approach</h3>
+                    <p>See how our service offering and approach fit together.</p>
+                    <b>
+                      Why EverBreeze Comfort <ArrowUpRight size={18} />
+                    </b>
+                  </div>
+                </div>
+                <div className="home-destination-card-face home-destination-card-back">
+                  <span>02 / WHY EBC</span>
+                  <h3>A connected approach</h3>
+                  <p>See how our service offering and approach fit together.</p>
+                  <p>
+                    Maintenance, projects and repairs are considered as parts of one property
+                    system.
+                  </p>
+                  <b>
+                    Learn why <ArrowUpRight size={18} />
+                  </b>
+                </div>
               </div>
             </Link>
             <Link to="/contact" className="home-destination-card">
-              <img
-                src={images.residential}
-                alt="Residential property"
-                loading="lazy"
-                width="800"
-                height="560"
-              />
-              <div>
-                <span>03 / SERVICE AREA</span>
-                <h3>Canada</h3>
-                <p>Contact EcoNex to confirm service availability for your property.</p>
-                <b>
-                  Ask about your area <ArrowUpRight size={18} />
-                </b>
+              <div className="home-destination-card-inner">
+                <div className="home-destination-card-face home-destination-card-front">
+                  <img
+                    src={images.residential}
+                    alt="Residential property"
+                    loading="lazy"
+                    width="800"
+                    height="560"
+                  />
+                  <div className="home-destination-card-copy">
+                    <span>03 / SERVICE AREA</span>
+                    <h3>Canada</h3>
+                    <p>
+                      Contact EverBreeze Comfort to confirm service availability for your property.
+                    </p>
+                    <b>
+                      Ask about your area <ArrowUpRight size={18} />
+                    </b>
+                  </div>
+                </div>
+                <div className="home-destination-card-face home-destination-card-back">
+                  <span>03 / SERVICE AREA</span>
+                  <h3>Canada</h3>
+                  <p>
+                    Contact EverBreeze Comfort to confirm service availability for your property.
+                  </p>
+                  <p>
+                    Share your location and property requirements to discuss the appropriate service
+                    options.
+                  </p>
+                  <b>
+                    Check availability <ArrowUpRight size={18} />
+                  </b>
+                </div>
               </div>
             </Link>
             <Link to="/about" hash="clients" className="home-destination-card">
-              <img
-                src={images.maintenance}
-                alt="Commercial building systems"
-                loading="lazy"
-                width="800"
-                height="560"
-              />
-              <div>
-                <span>04 / OUR CLIENTS</span>
-                <h3>Client information</h3>
-                <p>
-                  Approved client, certification and membership details will be added when supplied.
-                </p>
-                <b>
-                  Our Clients <ArrowUpRight size={18} />
-                </b>
+              <div className="home-destination-card-inner">
+                <div className="home-destination-card-face home-destination-card-front">
+                  <img
+                    src={images.maintenance}
+                    alt="Commercial building systems"
+                    loading="lazy"
+                    width="800"
+                    height="560"
+                  />
+                  <div className="home-destination-card-copy">
+                    <span>04 / OUR CLIENTS</span>
+                    <h3>Client information</h3>
+                    <p>
+                      Approved client, certification and membership details will be added when
+                      supplied.
+                    </p>
+                    <b>
+                      Our Clients <ArrowUpRight size={18} />
+                    </b>
+                  </div>
+                </div>
+                <div className="home-destination-card-face home-destination-card-back">
+                  <span>04 / OUR CLIENTS</span>
+                  <h3>Client information</h3>
+                  <p>
+                    Approved client, certification and membership details will be added when
+                    supplied.
+                  </p>
+                  <p>
+                    Additional information can be presented here once approved content is available.
+                  </p>
+                  <b>
+                    View client details <ArrowUpRight size={18} />
+                  </b>
+                </div>
               </div>
             </Link>
           </div>

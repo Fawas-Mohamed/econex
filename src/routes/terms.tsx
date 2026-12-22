@@ -7,7 +7,7 @@ export const Route = createFileRoute("/terms")({
   head: () =>
     pageHead(
       "Terms & Conditions",
-      "Terms for using the EcoNex demonstration website and its sample request flows.",
+      "Terms for using the EverBreeze Comfort demonstration website and its sample request flows.",
     ),
   component: Terms,
 });
@@ -29,22 +29,23 @@ function Terms() {
             </div>
             <h2>Demonstration website</h2>
             <p>
-              This website presents EcoNex service information and frontend demonstrations of
-              enquiry preparation. Completing a demonstration form does not send information to
-              EcoNex, reserve an appointment, create a contract or confirm a price.
+              This website presents EverBreeze Comfort service information and frontend
+              demonstrations of enquiry preparation. Completing a demonstration form does not send
+              information to EverBreeze Comfort, reserve an appointment, create a contract or
+              confirm a price.
             </p>
             <h2>Service information</h2>
             <p>
               Descriptions provide a general overview. Actual work depends on an assessment of the
               property, equipment and requirements. Scope, timing, pricing and any service terms
-              must be agreed directly with EcoNex.
+              must be agreed directly with EverBreeze Comfort.
             </p>
             <h2>Illustrative content</h2>
             <p>
               Project scenarios and architectural images are illustrative. They do not establish a
-              completed EcoNex project, client relationship, equipment specification or verified
-              result. Team profiles, certifications and customer reviews are not claimed unless
-              approved and confirmed.
+              completed EverBreeze Comfort project, client relationship, equipment specification or
+              verified result. Team profiles, certifications and customer reviews are not claimed
+              unless approved and confirmed.
             </p>
             <h2>Reference numbers and dates</h2>
             <p>
@@ -60,12 +61,12 @@ function Terms() {
             </p>
             <h2>External links</h2>
             <p>
-              External links open third-party services with their own terms. EcoNex contact methods
-              are separate from this website’s unsent demonstration forms.
+              External links open third-party services with their own terms. EverBreeze Comfort
+              contact methods are separate from this website’s unsent demonstration forms.
             </p>
             <h2>Contact</h2>
             <p>
-              EcoNex Air Systems. General phone:{" "}
+              EverBreeze Comfort. General phone:{" "}
               <a href={`tel:${clientConfig.contactPhone.e164}`}>
                 {clientConfig.contactPhone.display}
               </a>

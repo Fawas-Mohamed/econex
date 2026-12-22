@@ -10,7 +10,7 @@ export const Route = createFileRoute("/contact")({
   head: () =>
     pageHead(
       "Contact Us",
-      "Contact EcoNex Air Systems using the existing general contact options.",
+      "Contact EverBreeze Comfort using the existing general contact options.",
     ),
   component: Contact,
 });
@@ -39,7 +39,7 @@ function Contact() {
   return (
     <>
       <PageHero
-        label="CONTACT ECONEX"
+        label="CONTACT EBC"
         title={
           <>
             Your next step
@@ -68,7 +68,7 @@ function Contact() {
                 <h3>Message us</h3>
                 {clientConfig.whatsappHref ? (
                   <a href={clientConfig.whatsappHref} target="_blank" rel="noreferrer">
-                    WhatsApp EcoNex ↗
+                    WhatsApp EverBreeze Comfort ↗
                   </a>
                 ) : (
                   <p>Messaging channel awaiting confirmation.</p>

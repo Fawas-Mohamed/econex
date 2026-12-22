@@ -86,14 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EcoNex Air Systems" },
+      { title: "EverBreeze Comfort" },
       {
         name: "description",
         content:
           "Engineering and maintenance solutions for residential and commercial spaces in Canada.",
       },
-      { name: "author", content: "EcoNex Air Systems" },
-      { property: "og:title", content: "EcoNex Air Systems" },
+      { name: "author", content: "EverBreeze Comfort" },
+      { property: "og:title", content: "EverBreeze Comfort" },
       {
         property: "og:description",
         content:
@@ -101,14 +101,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap",

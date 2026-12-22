@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about")({
   head: () =>
     pageHead(
       "About Us",
-      "Learn about EcoNex Air Systems and its condominium HVAC maintenance, project and repair enquiry categories in Canada.",
+      "Learn about EverBreeze Comfort and its condominium HVAC maintenance, project and repair enquiry categories in Canada.",
     ),
   component: About,
 });
@@ -17,13 +17,13 @@ function About() {
   return (
     <>
       <PageHero
-        label="ABOUT ECONEX"
+        label="ABOUT EBC"
         title={
           <>
             Who we are, and how we <em>approach your space.</em>
           </>
         }
-        description="EcoNex Air Systems presents condominium HVAC maintenance, project and repair services for Canadian properties."
+        description="EverBreeze Comfort presents condominium HVAC maintenance, project and repair services for Canadian properties."
         image={images.architecture}
         actions={
           <Link to="/services" className="button">
@@ -41,9 +41,9 @@ function About() {
               Building care with <em>a connected view.</em>
             </h2>
             <p>
-              EcoNex’s service catalogue is organised around in-suite maintenance, preventive
-              maintenance, HVAC project solutions, and repair and services. Individual scope and
-              availability should be confirmed for each property.
+              EverBreeze Comfort’s service catalogue is organised around in-suite maintenance,
+              preventive maintenance, HVAC project solutions, and repair and services. Individual
+              scope and availability should be confirmed for each property.
             </p>
             <ul className="check-list">
               <li>
@@ -72,7 +72,11 @@ function About() {
         </div>
       </section>
 
-      <section id="why-econex" className="section services-section" aria-label="Why EcoNex">
+      <section
+        id="why-econex"
+        className="section services-section"
+        aria-label="Why EverBreeze Comfort"
+      >
         <div className="container">
           <WhyShowcase />
         </div>
@@ -105,7 +109,7 @@ function About() {
               </h2>
               <p>
                 Client names, certifications, memberships and property management relationships will
-                be added after EcoNex provides and approves the details.
+                be added after EverBreeze Comfort provides and approves the details.
               </p>
             </div>
           </div>
@@ -124,7 +128,7 @@ function About() {
                     ))}
                   </ul>
                 ) : (
-                  <p>Information pending EcoNex approval.</p>
+                  <p>Information pending EverBreeze Comfort approval.</p>
                 )}
               </section>
             ))}

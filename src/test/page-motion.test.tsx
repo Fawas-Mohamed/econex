@@ -45,9 +45,9 @@ describe("shared page motion", () => {
   });
 
   it("filters FAQ items and highlights the search match", () => {
-    expect(filterFaqItems(faqs, "General", "EcoNex")).toHaveLength(1);
-    render(<FAQList items={[faqs[0]!]} query="EcoNex" />);
-    expect(screen.getAllByText("EcoNex", { selector: "mark" })).toHaveLength(2);
+    expect(filterFaqItems(faqs, "General", "EverBreeze Comfort")).toHaveLength(1);
+    render(<FAQList items={[faqs[0]!]} query="EverBreeze Comfort" />);
+    expect(screen.getAllByText("EverBreeze Comfort", { selector: "mark" })).toHaveLength(2);
   });
 
   it("keeps only one FAQ answer open", async () => {

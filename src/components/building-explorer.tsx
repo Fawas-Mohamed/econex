@@ -856,7 +856,7 @@ export function BuildingExplorer() {
                 <BuildingFallback />
               )}
               <div className="tour-model__overlay">
-                <span>ECONEX / BUILDING SYSTEMS</span>
+                <span>EBC / BUILDING SYSTEMS</span>
                 <span>
                   <i />
                   {canUse3d ? "INTERACTIVE 3D" : "ILLUSTRATIVE CUTAWAY"}

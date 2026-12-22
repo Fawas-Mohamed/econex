@@ -12,7 +12,7 @@ export const Route = createFileRoute("/faq")({
   head: () =>
     pageHead(
       "Frequently Asked Questions",
-      "Clear answers about EcoNex services, maintenance and this website’s demonstration booking flow.",
+      "Clear answers about EverBreeze Comfort services, maintenance and this website’s demonstration booking flow.",
     ),
   component: FAQs,
 });
@@ -67,7 +67,7 @@ function FAQs() {
           <p className="section-intro">
             Still have a question?{" "}
             <Link to="/contact" className="text-link">
-              Contact EcoNex →
+              Contact EverBreeze Comfort →
             </Link>
           </p>
         </div>

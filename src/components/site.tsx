@@ -29,35 +29,7 @@ import { Reveal, RevealGroup, useCountUp, useReveal } from "./reveal";
 import { TimelineRail, TiltCard } from "./motion-blocks";
 import { buildBreadcrumbs } from "../lib/breadcrumbs";
 import { clientConfig } from "../data/client-config";
-function BrandMark() {
-  const [failed, setFailed] = useState(false);
-  const imageRef = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const image = imageRef.current;
-    if (image?.complete && image.naturalWidth === 0) setFailed(true);
-  }, []);
-  if (failed) {
-    return (
-      <span className="brand-wordmark">
-        <img src="/favicon.png" alt="" width="36" height="36" />
-        <span>
-          <strong>EcoNex</strong>
-          <small>Air Systems</small>
-        </span>
-      </span>
-    );
-  }
-  return (
-    <img
-      ref={imageRef}
-      src={images.logo}
-      alt="EcoNex Air Systems"
-      width="190"
-      height="66"
-      onError={() => setFailed(true)}
-    />
-  );
-}
+import { BrandLogo } from "./brand-logo";
 export function ThemeToggle() {
   const hydrated = useHydrated();
   const [dark, setDark] = useState(false);
@@ -96,6 +68,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const servicesNavRef = useRef<HTMLDivElement>(null);
   const lastScrollRef = useRef(0);
   const frameRef = useRef<number | null>(null);
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -103,6 +76,23 @@ export function Navbar() {
     setOpen(false);
     setMega(false);
   }, [path]);
+  useEffect(() => {
+    if (!mega) return;
+
+    const handlePointerDown = (event: globalThis.PointerEvent) => {
+      if (!servicesNavRef.current?.contains(event.target as Node)) setMega(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMega(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mega]);
   useEffect(() => {
     const header = headerRef.current;
     const root = document.documentElement;
@@ -169,8 +159,8 @@ export function Navbar() {
         className={`site-header ${scrolled ? "scrolled" : ""} ${hidden ? "header-hidden" : ""} ${path === "/" ? "home-header" : ""}`}
       >
         <div className="nav-inner">
-          <Link to="/" aria-label="EcoNex Air Systems home" className="logo-wrap">
-            <BrandMark />
+          <Link to="/" aria-label="EverBreeze Comfort home" className="logo-wrap">
+            <BrandLogo background={path === "/" && !scrolled ? "dark" : "auto"} />
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             <Link to="/" activeProps={{ className: "active" }} activeOptions={{ exact: true }}>
@@ -179,7 +169,7 @@ export function Navbar() {
             <Link to="/about" activeProps={{ className: "active" }}>
               About Us
             </Link>
-            <div className="services-nav">
+            <div className="services-nav" ref={servicesNavRef}>
               <button onClick={() => setMega(!mega)} aria-expanded={mega}>
                 Services <ChevronDown size={12} />
               </button>
@@ -373,8 +363,8 @@ export function Footer() {
     <footer ref={footerRef} className="footer">
       <div className="container footer-grid">
         <div className="footer-brand">
-          <Link to="/" className="footer-logo" aria-label="EcoNex Air Systems home">
-            <BrandMark />
+          <Link to="/" className="footer-logo" aria-label="EverBreeze Comfort home">
+            <BrandLogo background="dark" />
           </Link>
           <h2>
             Beyond Maintenance.
@@ -426,7 +416,7 @@ export function Footer() {
               rel="noopener noreferrer"
             >
               <WhatsAppIcon />
-              <span>WhatsApp EcoNex</span>
+              <span>WhatsApp EverBreeze Comfort</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
@@ -436,11 +426,11 @@ export function Footer() {
         </div>
       </div>
       <div className="container footer-signature" aria-hidden="true">
-        <span>ECONEX</span>
+        <span>EBC</span>
         <small>AIR SYSTEMS</small>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} EcoNex Air Systems. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} EverBreeze Comfort. All rights reserved.</span>
         <nav aria-label="Footer legal links">
           <Link to="/privacy-policy">Privacy Policy</Link>
           <Link to="/terms">Terms & Conditions</Link>
@@ -455,14 +445,14 @@ export function Footer() {
           href={clientConfig.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with EcoNex on WhatsApp"
-          title="Chat with EcoNex"
+          aria-label="Chat with EverBreeze Comfort on WhatsApp"
+          title="Chat with EverBreeze Comfort"
           aria-hidden={keyboardOpen || footerVisible ? "true" : undefined}
           tabIndex={keyboardOpen || footerVisible ? -1 : undefined}
         >
           <WhatsAppIcon />
           <span className="footer-whatsapp-dot" aria-hidden="true" />
-          <span className="sr-only">Chat with EcoNex</span>
+          <span className="sr-only">Chat with EverBreeze Comfort</span>
         </a>
       )}
     </footer>
@@ -647,7 +637,7 @@ export function PageHero({
   image,
   actions,
   stats,
-  scrollCue = false,
+  scrollCue = true,
   heroBadge,
   watermark,
 }: {
@@ -664,6 +654,14 @@ export function PageHero({
   const path = useRouterState({ select: (state) => state.location.pathname });
   const breadcrumbs = buildBreadcrumbs(path);
   const heroRef = useRef<HTMLElement>(null);
+  const mobileImagePosition =
+    path === "/about" || path === "/industries"
+      ? "58% 48%"
+      : path === "/projects" || path.startsWith("/projects/")
+        ? "55% 50%"
+        : path === "/contact" || path === "/request-quote"
+          ? "62% 50%"
+          : "50% 50%";
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -684,6 +682,7 @@ export function PageHero({
       ref={heroRef}
       className={`page-hero ${image ? "with-image" : ""}`}
       onPointerMove={handlePointerMove}
+      style={{ "--page-hero-mobile-position": mobileImagePosition } as CSSProperties}
     >
       {image && (
         <img
@@ -730,14 +729,18 @@ export function PageHero({
           type="button"
           className="page-hero-scroll-cue"
           aria-label="Scroll to content"
-          onClick={() =>
+          onClick={() => {
+            const hero = heroRef.current;
+            const heroBottom = hero
+              ? hero.getBoundingClientRect().top + window.scrollY + hero.offsetHeight
+              : window.scrollY + window.innerHeight;
             window.scrollTo({
-              top: window.innerHeight,
+              top: heroBottom,
               behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
                 ? "auto"
                 : "smooth",
-            })
-          }
+            });
+          }}
         />
       )}
     </section>
