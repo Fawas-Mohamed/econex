@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ArrowLeft,
-  Check,
-  CheckCircle2,
-  Home,
-  Building2,
-  Boxes,
-  Upload,
-} from "lucide-react";
-import { services, districts } from "../data/content";
+import { ArrowRight, ArrowLeft, Check, Upload } from "lucide-react";
+import { services, serviceCategories } from "../data/content";
+import { clientConfig, propertyClassifications } from "../data/client-config";
 import { bookingSteps, bookingSchema, validateAttachments } from "../lib/form-validation";
+import { PrototypeConfirmation } from "./prototype-confirmation";
 type BookingData = {
+  categorySlug: string;
   service: string;
   property: string;
   description: string;
-  district: string;
   address: string;
   date: string;
   time: string;
@@ -25,8 +18,8 @@ type BookingData = {
   consent: boolean;
 };
 const labels = [
-  "Choose service",
-  "Property type",
+  "Choose service category",
+  "Property classification",
   "Describe the issue",
   "Location",
   "Preferred date",
@@ -35,13 +28,14 @@ const labels = [
 ];
 type Preview = { name: string; url: string };
 export function BookingWizard({ initialService }: { initialService: string }) {
+  const initial = services.find((service) => service.slug === initialService);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [data, setData] = useState<BookingData>({
-    service: services.some((s) => s.slug === initialService) ? initialService : "",
+    categorySlug: initial?.categorySlug ?? "",
+    service: initial?.slug ?? "",
     property: "",
     description: "",
-    district: "",
     address: "",
     date: "",
     time: "",
@@ -53,7 +47,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [images, setImages] = useState<Preview[]>([]);
   const [fileError, setFileError] = useState("");
-  const [reference, setReference] = useState("");
+  const [complete, setComplete] = useState(false);
   const previews = useRef<Preview[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -78,7 +72,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
     }
     setErrors({});
     if (step === 6) {
-      setReference(`DEMO-${Date.now().toString(36).toUpperCase()}`);
+      setComplete(true);
       return;
     }
     setDirection("forward");
@@ -113,57 +107,37 @@ export function BookingWizard({ initialService }: { initialService: string }) {
         type={type}
         autoComplete={autoComplete}
         value={data[key]}
-        maxLength={key === "address" ? 300 : key === "email" ? 255 : key === "phone" ? 13 : 100}
+        maxLength={key === "address" ? 300 : key === "email" ? 255 : key === "phone" ? 30 : 100}
         onChange={(e) => update(key, e.target.value)}
         aria-invalid={!!errors[key]}
       />
       {fieldError(key)}
     </label>
   );
-  if (reference)
+  if (complete)
     return (
-      <div className="form-panel success-panel" role="status">
-        <span className="success-sparkle" aria-hidden="true" />
-        <CheckCircle2 size={48} />
-        <h2>Demo request prepared.</h2>
-        <span className="demo-ref">{reference}</span>
-        <p>
-          This temporary demonstration reference is not a real booking number.
-          <br />
-          Your request has not been sent, and no appointment is reserved.
-        </p>
-        <p>
-          To make a real request, call{" "}
-          <a className="text-link" href="tel:+14164538380">
-            +1 (416) 453-8380
-          </a>
-          .
-        </p>
-        <button
-          className="button outline"
-          onClick={() => {
-            setReference("");
-            setStep(0);
-            setData({
-              service: "",
-              property: "",
-              description: "",
-              district: "",
-              address: "",
-              date: "",
-              time: "",
-              name: "",
-              phone: "",
-              email: "",
-              consent: false,
-            });
-            images.forEach((i) => URL.revokeObjectURL(i.url));
-            setImages([]);
-          }}
-        >
-          Start a new demo request
-        </button>
-      </div>
+      <PrototypeConfirmation
+        onRestart={() => {
+          setComplete(false);
+          setStep(0);
+          setData({
+            categorySlug: "",
+            service: "",
+            property: "",
+            description: "",
+            address: "",
+            date: "",
+            time: "",
+            name: "",
+            phone: "",
+            email: "",
+            consent: false,
+          });
+          images.forEach((image) => URL.revokeObjectURL(image.url));
+          setImages([]);
+        }}
+        restartLabel="Start a new demonstration"
+      />
     );
   return (
     <>
@@ -189,10 +163,9 @@ export function BookingWizard({ initialService }: { initialService: string }) {
             ))}
           </ol>
           <p>
-            Need to speak to us directly?
-            <br />
-            <a href="tel:+14164538380" className="text-link">
-              +1 (416) 453-8380
+            Need the existing general contact number?{" "}
+            <a href={`tel:${clientConfig.contactPhone.e164}`} className="text-link">
+              {clientConfig.contactPhone.display}
             </a>
           </p>
         </aside>
@@ -209,10 +182,10 @@ export function BookingWizard({ initialService }: { initialService: string }) {
           <p>
             {
               [
-                "Select the service that best matches your requirement.",
-                "Tell us what kind of space needs support.",
+                "Choose the service category and an available service if one is listed.",
+                "Tell us whether the property is high-rise residential or commercial units.",
                 "A little detail helps put your requirement into context.",
-                "Share your property’s district and address.",
+                "Share the property address. Service coverage is not confirmed by this form.",
                 "Choose a preference only — this is not an availability calendar.",
                 "Provide contact details for this unsent demonstration.",
                 "Check your information before preparing the demonstration request.",
@@ -220,25 +193,58 @@ export function BookingWizard({ initialService }: { initialService: string }) {
             }
           </p>
           {step === 0 && (
-            <div className="choice-grid">
-              {services.map((s) => (
-                <button
-                  key={s.slug}
-                  className={`choice ${data.service === s.slug ? "selected" : ""}`}
-                  aria-pressed={data.service === s.slug}
-                  onClick={() => update("service", s.slug)}
+            <>
+              <label className="field">
+                Service category
+                <select
+                  value={data.categorySlug}
+                  onChange={(event) => {
+                    update("categorySlug", event.target.value);
+                    update("service", "");
+                  }}
+                  aria-invalid={!!errors["categorySlug"]}
+                  required
                 >
-                  <s.icon size={24} />
-                  {s.title}
-                  {data.service === s.slug && <Check size={15} />}
-                </button>
-              ))}
-            </div>
+                  <option value="">Select a service category</option>
+                  {serviceCategories.map((category) => (
+                    <option key={category.slug} value={category.slug}>
+                      {category.title}
+                    </option>
+                  ))}
+                </select>
+                {fieldError("categorySlug")}
+              </label>
+              {data.categorySlug === "preventive-maintenance" ? (
+                <div className="draft-notice">
+                  No additional services are confirmed in this category yet. Describe the
+                  requirement in the next step.
+                </div>
+              ) : data.categorySlug ? (
+                <label className="field">
+                  Service
+                  <select
+                    value={data.service}
+                    onChange={(event) => update("service", event.target.value)}
+                    aria-invalid={!!errors["service"]}
+                    required
+                  >
+                    <option value="">Select a service</option>
+                    {services
+                      .filter((service) => service.categorySlug === data.categorySlug)
+                      .map((service) => (
+                        <option key={service.slug} value={service.slug}>
+                          {service.title}
+                        </option>
+                      ))}
+                  </select>
+                  {fieldError("service")}
+                </label>
+              ) : null}
+            </>
           )}
           {step === 1 && (
             <div className="choice-grid">
-              {[Home, Building2, Boxes].map((Icon, i) => {
-                const label = ["Residential", "Commercial", "Other"][i]!;
+              {propertyClassifications.map((label) => {
                 return (
                   <button
                     key={label}
@@ -246,7 +252,6 @@ export function BookingWizard({ initialService }: { initialService: string }) {
                     aria-pressed={data.property === label}
                     onClick={() => update("property", label)}
                   >
-                    <Icon size={25} />
                     {label}
                   </button>
                 );
@@ -307,22 +312,8 @@ export function BookingWizard({ initialService }: { initialService: string }) {
           )}
           {step === 3 && (
             <>
-              <label className="field">
-                District
-                <select
-                  value={data.district}
-                  onChange={(e) => update("district", e.target.value)}
-                  aria-invalid={!!errors["district"]}
-                >
-                  <option value="">Select a district</option>
-                  {districts.map((d) => (
-                    <option key={d}>{d}</option>
-                  ))}
-                </select>
-                {fieldError("district")}
-              </label>
               {field("address", "Property address", "text", "street-address")}
-              <p>Selecting a district does not confirm service availability there.</p>
+              <p>The address is used only to prepare this local demonstration summary.</p>
             </>
           )}
           {step === 4 && (
@@ -355,10 +346,18 @@ export function BookingWizard({ initialService }: { initialService: string }) {
             <>
               <div className="review-table">
                 {[
-                  ["Service", services.find((s) => s.slug === data.service)?.title ?? data.service],
+                  [
+                    "Category",
+                    serviceCategories.find((category) => category.slug === data.categorySlug)
+                      ?.title ?? "",
+                  ],
+                  [
+                    "Service",
+                    services.find((s) => s.slug === data.service)?.title ??
+                      "Describe the Preventive Maintenance requirement",
+                  ],
                   ["Property", data.property],
                   ["Issue", data.description],
-                  ["District", data.district],
                   ["Address", data.address],
                   ["Preferred date", `${data.date} · ${data.time}`],
                   ["Name", data.name],

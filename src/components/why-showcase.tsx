@@ -130,16 +130,16 @@ export function WhyShowcase() {
             WHY ECONEX
           </div>
           <h2>
-            More than a repair.
+            A connected view of your property.
             <br />
-            <em>A better way to care.</em>
+            <em>Start with understanding.</em>
           </h2>
           <p className="section-intro">
-            Your building is more than a collection of systems. It’s where life happens. We bring a
-            thoughtful, complete approach to keeping it working.
+            Explore EcoNex’s HVAC and building service offering, with an approach that starts by
+            understanding the property and the work required.
           </p>
-          <Link to="/about" className="text-link">
-            Get to know EcoNex <ArrowUpRight size={18} />
+          <Link to="/services" className="text-link">
+            Explore services <ArrowUpRight size={18} />
           </Link>
         </div>
 

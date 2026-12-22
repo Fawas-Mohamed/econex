@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
-import { services } from "../data/content";
+import { services as serviceOffers, serviceCategories } from "../data/content";
 import { Reveal } from "./reveal";
 
 export function ServiceShowcase() {
@@ -33,10 +33,11 @@ export function ServiceShowcase() {
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | undefined;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % services.length;
-    if (event.key === "ArrowLeft") nextIndex = (index - 1 + services.length) % services.length;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % serviceCategories.length;
+    if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + serviceCategories.length) % serviceCategories.length;
     if (event.key === "Home") nextIndex = 0;
-    if (event.key === "End") nextIndex = services.length - 1;
+    if (event.key === "End") nextIndex = serviceCategories.length - 1;
     if (nextIndex === undefined) return;
 
     event.preventDefault();
@@ -46,10 +47,11 @@ export function ServiceShowcase() {
   return (
     <Reveal as="div" variant="up" className="service-showcase-reveal">
       <div className="service-showcase-row" role="group" aria-label="Our services">
-        {services.map((service, index) => {
+        {serviceCategories.map((service, index) => {
           const active = activeIndex === index;
           const contentId = `service-showcase-content-${service.slug}`;
           const Icon = service.icon;
+          const offerings = serviceOffers.filter((offer) => offer.categorySlug === service.slug);
           return (
             <article
               key={service.slug}
@@ -113,23 +115,19 @@ export function ServiceShowcase() {
                 <h3>{service.title}</h3>
                 <p className="service-showcase-description">{service.description}</p>
                 <ul className="service-showcase-features">
-                  {service.features.slice(0, 4).map((feature) => (
-                    <li key={feature}>
+                  {offerings.slice(0, 4).map((offer) => (
+                    <li key={offer.slug}>
                       <Check size={15} aria-hidden="true" />
-                      <span>{feature}</span>
+                      <span>{offer.title}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="service-showcase-actions">
                   <Link to="/services/$slug" params={{ slug: service.slug }} className="button">
-                    View service <ArrowUpRight size={17} aria-hidden="true" />
+                    View category <ArrowUpRight size={17} aria-hidden="true" />
                   </Link>
-                  <Link
-                    to="/book-service"
-                    search={{ service: service.slug }}
-                    className="button outline"
-                  >
-                    Book this service <ArrowUpRight size={17} aria-hidden="true" />
+                  <Link to="/services" className="button outline">
+                    Browse services <ArrowUpRight size={17} aria-hidden="true" />
                   </Link>
                 </div>
               </div>

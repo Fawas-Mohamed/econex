@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { services } from "../data/content";
+import { serviceCategories } from "../data/content";
 import { ServiceShowcase } from "../components/service-showcase";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -21,7 +21,7 @@ describe("ServiceShowcase", () => {
     render(<ServiceShowcase />);
 
     const panels = screen.getAllByRole("article");
-    expect(panels).toHaveLength(services.length);
+    expect(panels).toHaveLength(serviceCategories.length);
     expect(within(panels[0]!).getByRole("button")).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -42,9 +42,9 @@ describe("ServiceShowcase", () => {
   it("links the open panel to its service details", () => {
     render(<ServiceShowcase />);
 
-    expect(screen.getByRole("link", { name: "View service" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "View category" })).toHaveAttribute(
       "href",
-      `/services/${services[0]!.slug}`,
+      `/services/${serviceCategories[0]!.slug}`,
     );
   });
 

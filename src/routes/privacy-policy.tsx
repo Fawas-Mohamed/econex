@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { LegalReading } from "../components/legal-reading";
+import { clientConfig } from "../data/client-config";
 export const Route = createFileRoute("/privacy-policy")({
   head: () =>
     pageHead(
@@ -57,9 +58,11 @@ function Privacy() {
             </p>
             <h2>Contact</h2>
             <p>
-              EcoNex Air Systems — Kandy Road, Colombo. Phone:{" "}
-              <a href="tel:+14164538380"> +1 (416) 453-8380</a>. An official privacy email address
-              is awaiting confirmation.
+              EcoNex Air Systems. General phone:{" "}
+              <a href={`tel:${clientConfig.contactPhone.e164}`}>
+                {clientConfig.contactPhone.display}
+              </a>
+              . The official business address and privacy email address are awaiting confirmation.
             </p>
           </LegalReading>
         </div>

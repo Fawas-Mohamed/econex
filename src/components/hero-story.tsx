@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { images } from "../data/content";
+import { ArrowDown, ArrowUpRight, Building2, MapPin, ShieldCheck, Wrench } from "lucide-react";
+import { images, services } from "../data/content";
+import { EmergencyDispatch } from "./emergency-dispatch";
 import heroVideo from "../assets/econex_hero.mp4";
 import mobileHeroVideo from "../assets/econex_hero-mobile.mp4";
 
@@ -14,21 +15,44 @@ const systemStories = [
   },
   {
     number: "02",
-    label: "PLUMBING",
-    title: "Reliable Systems Behind Every Flow.",
-    description: "Water supply and drainage routes working together behind the walls.",
+    label: "FAN COIL CARE",
+    title: "Keep In-Suite Comfort in View.",
+    description: "Explore maintenance and repair options for condominium fan coil equipment.",
   },
   {
     number: "03",
-    label: "ELECTRICAL",
-    title: "Powering Every Part of Your Space.",
-    description: "Connected distribution and circuits keep a building ready for everyday use.",
+    label: "HEAT PUMPS",
+    title: "Understand the Equipment.",
+    description: "Explore heat pump maintenance, repair and replacement enquiries.",
   },
   {
     number: "04",
     label: "VENTILATION",
     title: "Cleaner Air. Better Environments.",
     description: "Balanced supply and extract systems help create more comfortable spaces.",
+  },
+];
+
+const serviceProofItems = [
+  {
+    icon: ShieldCheck,
+    title: "Professional expertise",
+    description: "A considered approach",
+  },
+  {
+    icon: Wrench,
+    title: "Condominium HVAC care",
+    description: `${services.length} available service options`,
+  },
+  {
+    icon: Building2,
+    title: "Residential & commercial",
+    description: "Solutions for your space",
+  },
+  {
+    icon: MapPin,
+    title: "Canada business",
+    description: "Locally focused expertise",
   },
 ];
 
@@ -186,8 +210,7 @@ export function HeroStory() {
           <div className="story-accent" />
           <p className="story-support">Everything working better.</p>
           <div className="hero-description story-description">
-            Professional HVAC, plumbing, electrical and building maintenance solutions for
-            residential and commercial spaces across Canada.
+            Condominium HVAC maintenance, project and repair enquiries for residential properties.
           </div>
           <div className="button-row story-actions">
             <Link className="button" to="/book-service">
@@ -196,6 +219,7 @@ export function HeroStory() {
             <Link className="button hero-outline" to="/services">
               Explore Services <ArrowUpRight size={18} />
             </Link>
+            <EmergencyDispatch />
           </div>
         </div>
         <div className="hero-bottom container">
@@ -213,6 +237,37 @@ export function HeroStory() {
           <span className="hero-coordinate">
             CANADA <span aria-hidden="true">●</span>
           </span>
+        </div>
+      </section>
+
+      <section className="home-service-proof-strip" aria-label="EcoNex service highlights">
+        <div className="container home-service-proof-grid">
+          {serviceProofItems.map(({ icon: Icon, title, description }) => (
+            <article className="home-service-proof-item" key={title}>
+              <span className="home-service-proof-icon" aria-hidden="true">
+                <Icon size={27} strokeWidth={1.7} />
+              </span>
+              <span className="home-service-proof-copy">
+                <strong>{title}</strong>
+                <small>{description}</small>
+              </span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="home-service-marquee"
+        role="region"
+        aria-label="Available EcoNex HVAC services"
+        tabIndex={0}
+      >
+        <div className="home-service-marquee-track">
+          {[...services, ...services].map(({ slug, title }, index) => (
+            <span key={`${slug}-${index}`} aria-hidden={index >= services.length}>
+              {title}
+            </span>
+          ))}
         </div>
       </section>
 

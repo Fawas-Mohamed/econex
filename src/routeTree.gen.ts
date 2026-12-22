@@ -19,10 +19,12 @@ import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RequestQuoteRouteImport } from './routes/request-quote'
+import { Route as ScopeEstimatorRouteImport } from './routes/scope-estimator'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as RequestQuoteFanCoilMaintenanceRouteImport } from './routes/request-quote.fan-coil-maintenance'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 
@@ -76,6 +78,11 @@ const RequestQuoteRoute = RequestQuoteRouteImport.update({
   path: '/request-quote',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScopeEstimatorRoute = ScopeEstimatorRouteImport.update({
+  id: '/scope-estimator',
+  path: '/scope-estimator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -96,6 +103,12 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => ProjectsRoute,
 } as any)
+const RequestQuoteFanCoilMaintenanceRoute =
+  RequestQuoteFanCoilMaintenanceRouteImport.update({
+    id: '/fan-coil-maintenance',
+    path: '/fan-coil-maintenance',
+    getParentRoute: () => RequestQuoteRoute,
+  } as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -117,10 +130,12 @@ export interface FileRoutesByFullPath {
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRouteWithChildren
-  '/request-quote': typeof RequestQuoteRoute
+  '/request-quote': typeof RequestQuoteRouteWithChildren
+  '/scope-estimator': typeof ScopeEstimatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/terms': typeof TermsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/request-quote/fan-coil-maintenance': typeof RequestQuoteFanCoilMaintenanceRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -134,9 +149,11 @@ export interface FileRoutesByTo {
   '/industries': typeof IndustriesRoute
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
-  '/request-quote': typeof RequestQuoteRoute
+  '/request-quote': typeof RequestQuoteRouteWithChildren
+  '/scope-estimator': typeof ScopeEstimatorRoute
   '/terms': typeof TermsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/request-quote/fan-coil-maintenance': typeof RequestQuoteFanCoilMaintenanceRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/projects': typeof ProjectsIndexRoute
   '/services': typeof ServicesIndexRoute
@@ -152,10 +169,12 @@ export interface FileRoutesById {
   '/maintenance': typeof MaintenanceRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRouteWithChildren
-  '/request-quote': typeof RequestQuoteRoute
+  '/request-quote': typeof RequestQuoteRouteWithChildren
+  '/scope-estimator': typeof ScopeEstimatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/terms': typeof TermsRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/request-quote/fan-coil-maintenance': typeof RequestQuoteFanCoilMaintenanceRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -173,9 +192,11 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/projects'
     | '/request-quote'
+    | '/scope-estimator'
     | '/services'
     | '/terms'
     | '/projects/$slug'
+    | '/request-quote/fan-coil-maintenance'
     | '/services/$slug'
     | '/projects/'
     | '/services/'
@@ -190,8 +211,10 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/privacy-policy'
     | '/request-quote'
+    | '/scope-estimator'
     | '/terms'
     | '/projects/$slug'
+    | '/request-quote/fan-coil-maintenance'
     | '/services/$slug'
     | '/projects'
     | '/services'
@@ -207,9 +230,11 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/projects'
     | '/request-quote'
+    | '/scope-estimator'
     | '/services'
     | '/terms'
     | '/projects/$slug'
+    | '/request-quote/fan-coil-maintenance'
     | '/services/$slug'
     | '/projects/'
     | '/services/'
@@ -225,7 +250,8 @@ export interface RootRouteChildren {
   MaintenanceRoute: typeof MaintenanceRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
-  RequestQuoteRoute: typeof RequestQuoteRoute
+  RequestQuoteRoute: typeof RequestQuoteRouteWithChildren
+  ScopeEstimatorRoute: typeof ScopeEstimatorRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   TermsRoute: typeof TermsRoute
 }
@@ -302,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestQuoteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scope-estimator': {
+      id: '/scope-estimator'
+      path: '/scope-estimator'
+      fullPath: '/scope-estimator'
+      preLoaderRoute: typeof ScopeEstimatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
@@ -329,6 +362,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$slug'
       preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof ProjectsRoute
+    }
+    '/request-quote/fan-coil-maintenance': {
+      id: '/request-quote/fan-coil-maintenance'
+      path: '/fan-coil-maintenance'
+      fullPath: '/request-quote/fan-coil-maintenance'
+      preLoaderRoute: typeof RequestQuoteFanCoilMaintenanceRouteImport
+      parentRoute: typeof RequestQuoteRoute
     }
     '/services/': {
       id: '/services/'
@@ -361,6 +401,18 @@ const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
   ProjectsRouteChildren,
 )
 
+interface RequestQuoteRouteChildren {
+  RequestQuoteFanCoilMaintenanceRoute: typeof RequestQuoteFanCoilMaintenanceRoute
+}
+
+const RequestQuoteRouteChildren: RequestQuoteRouteChildren = {
+  RequestQuoteFanCoilMaintenanceRoute: RequestQuoteFanCoilMaintenanceRoute,
+}
+
+const RequestQuoteRouteWithChildren = RequestQuoteRoute._addFileChildren(
+  RequestQuoteRouteChildren,
+)
+
 interface ServicesRouteChildren {
   ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
@@ -385,7 +437,8 @@ const rootRouteChildren: RootRouteChildren = {
   MaintenanceRoute: MaintenanceRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProjectsRoute: ProjectsRouteWithChildren,
-  RequestQuoteRoute: RequestQuoteRoute,
+  RequestQuoteRoute: RequestQuoteRouteWithChildren,
+  ScopeEstimatorRoute: ScopeEstimatorRoute,
   ServicesRoute: ServicesRouteWithChildren,
   TermsRoute: TermsRoute,
 }

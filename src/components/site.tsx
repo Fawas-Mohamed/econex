@@ -1,5 +1,6 @@
 import { Link, useRouterState, useHydrated } from "@tanstack/react-router";
 import {
+  Fragment,
   cloneElement,
   isValidElement,
   useEffect,
@@ -23,10 +24,11 @@ import {
   Wrench,
   Building2,
 } from "lucide-react";
-import { images, services, faqs, type Service } from "../data/content";
+import { images, services, serviceCategories, faqs, type Service } from "../data/content";
 import { Reveal, RevealGroup, useCountUp, useReveal } from "./reveal";
 import { TimelineRail, TiltCard } from "./motion-blocks";
 import { buildBreadcrumbs } from "../lib/breadcrumbs";
+import { clientConfig } from "../data/client-config";
 function BrandMark() {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -85,9 +87,7 @@ export function ThemeToggle() {
 const nav = [
   { title: "Home", to: "/" },
   { title: "About Us", to: "/about" },
-  { title: "Projects", to: "/projects" },
-  { title: "Maintenance", to: "/maintenance" },
-  { title: "Industries", to: "/industries" },
+  { title: "Scope Estimator", to: "/scope-estimator" },
   { title: "Contact", to: "/contact" },
 ] as const;
 export function Navbar() {
@@ -176,6 +176,9 @@ export function Navbar() {
             <Link to="/" activeProps={{ className: "active" }} activeOptions={{ exact: true }}>
               Home
             </Link>
+            <Link to="/about" activeProps={{ className: "active" }}>
+              About Us
+            </Link>
             <div className="services-nav">
               <button onClick={() => setMega(!mega)} aria-expanded={mega}>
                 Services <ChevronDown size={12} />
@@ -186,29 +189,47 @@ export function Navbar() {
                     Explore all services <ArrowUpRight size={17} />
                   </Link>
                   <div className="mega-grid">
-                    {services.map((s) => (
-                      <Link to="/services/$slug" params={{ slug: s.slug }} key={s.slug}>
-                        <s.icon size={21} />
-                        <span>
-                          <strong>{s.title}</strong>
-                          <small>{s.short}</small>
-                        </span>
-                      </Link>
-                    ))}
+                    {serviceCategories.map((category) => {
+                      const categoryServices = services.filter(
+                        (service) => service.categorySlug === category.slug,
+                      );
+                      return (
+                        <div className="mega-category" key={category.slug}>
+                          <Link to="/services/$slug" params={{ slug: category.slug }}>
+                            <category.icon size={21} />
+                            <span>
+                              <strong>{category.title}</strong>
+                              <small>{category.short}</small>
+                            </span>
+                          </Link>
+                          {categoryServices.slice(0, 4).map((service) => (
+                            <Link
+                              className="mega-service-link"
+                              to="/services/$slug"
+                              params={{ slug: service.slug }}
+                              key={service.slug}
+                            >
+                              {service.title}
+                            </Link>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
-            {nav.slice(1).map((n) => (
-              <Link key={n.to} to={n.to} activeProps={{ className: "active" }}>
-                {n.title}
-              </Link>
-            ))}
+            <Link to="/scope-estimator" activeProps={{ className: "active" }}>
+              Scope Estimator
+            </Link>
+            <Link to="/contact" activeProps={{ className: "active" }}>
+              Contact
+            </Link>
           </nav>
           <div className="nav-actions">
             <ThemeToggle />
-            <Link to="/book-service" className="button small nav-book">
-              Book a Service <ArrowUpRight size={16} />
+            <Link to="/projects" className="button small nav-projects">
+              Projects <ArrowUpRight size={16} />
             </Link>
             <button
               className="icon-button mobile-toggle"
@@ -222,19 +243,16 @@ export function Navbar() {
         </div>
         {open && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
-            {nav.slice(0, 1).map((n) => (
-              <Link key={n.to} to={n.to}>
-                {n.title}
-              </Link>
-            ))}
+            <Link to="/">Home</Link>
+            <Link to="/about">About Us</Link>
             <Link to="/services">Services</Link>
-            {nav.slice(1).map((n) => (
+            {nav.slice(2).map((n) => (
               <Link key={n.to} to={n.to}>
                 {n.title}
               </Link>
             ))}
-            <Link to="/book-service" className="button">
-              Book a Service <ArrowUpRight size={18} />
+            <Link to="/projects" className="button mobile-projects">
+              Projects <ArrowUpRight size={18} />
             </Link>
           </nav>
         )}
@@ -364,8 +382,7 @@ export function Footer() {
             Engineering Better Living.
           </h2>
           <p className="footer-description">
-            Professional HVAC, plumbing, electrical and building maintenance solutions for
-            residential and commercial spaces across Canada.
+            Condominium HVAC maintenance, project and repair enquiries for residential properties.
           </p>
           <span className="location">
             <MapPin size={15} aria-hidden="true" /> Canada
@@ -385,38 +402,34 @@ export function Footer() {
         </div>
         <div className="footer-column footer-services">
           <h3>Our Services</h3>
-          {services.map((s) => (
-            <Link key={s.slug} to="/services/$slug" params={{ slug: s.slug }}>
-              {s.title}
+          {serviceCategories.map((category) => (
+            <Link key={category.slug} to="/services/$slug" params={{ slug: category.slug }}>
+              {category.title}
             </Link>
           ))}
         </div>
         <div className="footer-column footer-talk">
           <h3>Let’s Talk</h3>
-          <a className="footer-contact-link" href="tel:+14164538380">
+          <a className="footer-contact-link" href={`tel:${clientConfig.contactPhone.e164}`}>
             <Phone size={15} aria-hidden="true" />
-            <span> +1 (416) 453-8380</span>
+            <span>{clientConfig.contactPhone.display}</span>
           </a>
-          <a
-            className="footer-contact-link"
-            href="https://wa.me/14164538380"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon />
-            <span>WhatsApp EcoNex</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a
-            className="footer-contact-link footer-address"
-            href=" "
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <p className="footer-contact-link footer-address">
             <MapPin size={15} aria-hidden="true" />
-            <span>Toronto, Canada</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+            <span>Official business address awaiting confirmation</span>
+          </p>
+          {clientConfig.whatsappHref && (
+            <a
+              className="footer-contact-link"
+              href={clientConfig.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsAppIcon />
+              <span>WhatsApp EcoNex</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
           <Link to="/request-quote" className="footer-start">
             Start a Project <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
@@ -436,20 +449,22 @@ export function Footer() {
           </button>
         </nav>
       </div>
-      <a
-        className={`footer-whatsapp${keyboardOpen || footerVisible ? " is-hidden" : ""}`}
-        href="https://wa.me/14164538380"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with EcoNex on WhatsApp"
-        title="Chat with EcoNex"
-        aria-hidden={keyboardOpen || footerVisible ? "true" : undefined}
-        tabIndex={keyboardOpen || footerVisible ? -1 : undefined}
-      >
-        <WhatsAppIcon />
-        <span className="footer-whatsapp-dot" aria-hidden="true" />
-        <span className="sr-only">Chat with EcoNex</span>
-      </a>
+      {clientConfig.whatsappHref && (
+        <a
+          className={`footer-whatsapp${keyboardOpen || footerVisible ? " is-hidden" : ""}`}
+          href={clientConfig.whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with EcoNex on WhatsApp"
+          title="Chat with EcoNex"
+          aria-hidden={keyboardOpen || footerVisible ? "true" : undefined}
+          tabIndex={keyboardOpen || footerVisible ? -1 : undefined}
+        >
+          <WhatsAppIcon />
+          <span className="footer-whatsapp-dot" aria-hidden="true" />
+          <span className="sr-only">Chat with EcoNex</span>
+        </a>
+      )}
     </footer>
   );
 }
@@ -745,7 +760,15 @@ function HeroTitle({ children }: { children: ReactNode }) {
           );
         });
     }
-    if (Array.isArray(node)) return node.map(reveal);
+    if (Array.isArray(node)) {
+      return node.map((child, index) => {
+        const revealed = reveal(child);
+        const key = `hero-title-${index}`;
+        if (Array.isArray(revealed)) return <Fragment key={key}>{revealed}</Fragment>;
+        if (isValidElement(revealed)) return cloneElement(revealed, { key: revealed.key ?? key });
+        return revealed;
+      });
+    }
     if (isValidElement(node)) {
       const element = node as ReactElement<{ children?: ReactNode }>;
       return cloneElement(element, undefined, reveal(element.props.children));
@@ -846,7 +869,7 @@ export function TrustBar() {
           <RevealGroup>
             {[
               [ShieldCheck, "Professional expertise", "A considered approach", false, "shield"],
-              [Wrench, "Complete building care", "connected services", true, "wrench"],
+              [Wrench, "Condominium HVAC care", "available service options", true, "wrench"],
               [
                 Building2,
                 "Residential & commercial",

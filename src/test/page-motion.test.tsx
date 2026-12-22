@@ -136,11 +136,11 @@ describe("shared page motion", () => {
 
   it("maps service slugs to the right 3D system", () => {
     expect(
-      explorerChapters.find((chapter) => chapter.serviceSlug === "hvac-air-conditioning")
+      explorerChapters.find((chapter) => chapter.serviceSlug === "fan-coil-preventive-maintenance")
         ?.modelSystem,
     ).toBe("hvac-air-conditioning");
     expect(
-      explorerChapters.find((chapter) => chapter.serviceSlug === "installation-repair"),
+      explorerChapters.find((chapter) => chapter.serviceSlug === "fan-coil-retrofit"),
     ).toBeUndefined();
     expect(
       explorerChapters.find((chapter) => chapter.serviceSlug === "other-services"),
@@ -166,6 +166,6 @@ describe("shared page motion", () => {
   it("keeps wizard validation before advancing", () => {
     render(<BookingWizard initialService="" />);
     fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
-    expect(screen.getByText("Select a service.")).toBeInTheDocument();
+    expect(screen.getAllByText("Select a service category.")).toHaveLength(2);
   });
 });

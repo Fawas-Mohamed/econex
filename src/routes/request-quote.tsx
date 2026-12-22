@@ -3,11 +3,12 @@ import { Check } from "lucide-react";
 import { images, pageHead } from "../data/content";
 import { PageHero, Eyebrow } from "../components/site";
 import { EnquiryForm } from "../components/enquiry-form";
+import { clientConfig } from "../data/client-config";
 export const Route = createFileRoute("/request-quote")({
   head: () =>
     pageHead(
       "Request a Quote",
-      "Prepare a demonstration quote request for engineering, repairs or building maintenance.",
+      "Prepare a demonstration quote request for condominium HVAC maintenance, projects or repairs.",
     ),
   component: Quote,
 });
@@ -56,8 +57,8 @@ function Quote() {
               No prices or commitments are generated here. This demonstration does not send a
               request or create a quotation.
             </div>
-            <a href="tel:+14164538380" className="text-link">
-              For a real enquiry: +1 (416) 453-8380
+            <a href={`tel:${clientConfig.contactPhone.e164}`} className="text-link">
+              Existing general contact number: {clientConfig.contactPhone.display}
             </a>
           </div>
           <EnquiryForm quote />
