@@ -1,19 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ShieldCheck, Wrench, Heart, Check } from "lucide-react";
-import { images, pageHead } from "../data/content";
-import { PageHero, Eyebrow, SectionHeading, Process, FinalCTA } from "../components/site";
-import { Reveal, RevealGroup } from "../components/reveal";
-import { AnimatedIcon, CountUp, SpotlightCard } from "../components/motion-blocks";
-import { BuildingMoment } from "../components/building-moment";
-import { services } from "../data/content";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight, Check } from "lucide-react";
+import { clientInformation, images, pageHead } from "../data/content";
+import { Eyebrow, FinalCTA, PageHero, Process } from "../components/site";
+import { WhyShowcase } from "../components/why-showcase";
+
 export const Route = createFileRoute("/about")({
   head: () =>
     pageHead(
       "About Us",
-      "Get to know EcoNex Air Systems and our approach to engineering and building care in Canada.",
+      "Learn about EcoNex Air Systems and its condominium HVAC maintenance, project and repair enquiry categories in Canada.",
     ),
   component: About,
 });
+
 function About() {
   return (
     <>
@@ -21,32 +20,30 @@ function About() {
         label="ABOUT ECONEX"
         title={
           <>
-            Beyond maintenance.
-            <br />
-            <em>Engineering better living.</em>
+            Who we are, and how we <em>approach your space.</em>
           </>
         }
-        description="Professional engineering and maintenance support for the spaces where life and business happen."
+        description="EcoNex Air Systems presents condominium HVAC maintenance, project and repair services for Canadian properties."
         image={images.architecture}
+        actions={
+          <Link to="/services" className="button">
+            Explore services <ArrowUpRight size={18} />
+          </Link>
+        }
         scrollCue
       />
-      <section id="perspective" className="section">
+
+      <section id="who-we-are" className="section">
         <div className="container content-two">
           <div>
-            <Eyebrow>OUR PERSPECTIVE</Eyebrow>
+            <Eyebrow>WHO WE ARE</Eyebrow>
             <h2>
-              Better buildings.
-              <br />
-              <em>Better everyday.</em>
+              Building care with <em>a connected view.</em>
             </h2>
             <p>
-              EcoNex Air Systems brings HVAC, plumbing, electrical and building maintenance services
-              together for residential and commercial properties in Canada.
-            </p>
-            <p className="section-intro">
-              From comfort and airflow to the essential systems behind the walls, we take a
-              connected view of your space. Our focus is on understanding the requirement and
-              considering an appropriate, practical solution.
+              EcoNex’s service catalogue is organised around in-suite maintenance, preventive
+              maintenance, HVAC project solutions, and repair and services. Individual scope and
+              availability should be confirmed for each property.
             </p>
             <ul className="check-list">
               <li>
@@ -55,22 +52,17 @@ function About() {
               </li>
               <li>
                 <Check size={18} />
-                Eight connected service categories
+                Four service categories
               </li>
               <li>
-                <Check size={18} />
-                Locally focused engineering and maintenance
+                <Check size={18} />A connected view of the systems in a property
               </li>
             </ul>
-            <div className="count-badge">
-              <CountUp target={services.length} />
-              <span>connected services</span>
-            </div>
           </div>
           <div className="parallax-frame">
             <img
               src={images.why}
-              alt="Equipment inspection and maintenance"
+              alt="Building equipment being inspected and maintained"
               width="768"
               height="1024"
               loading="lazy"
@@ -79,100 +71,63 @@ function About() {
           </div>
         </div>
       </section>
-      <section id="principles" className="section services-section">
+
+      <section id="why-econex" className="section services-section" aria-label="Why EcoNex">
         <div className="container">
-          <SectionHeading
-            label="WHAT GUIDES US"
-            title={
-              <>
-                Expertise with purpose.
-                <br />
-                <em>Care with perspective.</em>
-              </>
-            }
-          />
-          <div className="cards-three">
-            <RevealGroup>
-              {[
-                [
-                  ShieldCheck,
-                  "Professional care",
-                  "A careful, considered approach to the systems your property depends on.",
-                ],
-                [
-                  Wrench,
-                  "Practical solutions",
-                  "Start by understanding the requirement before determining the work needed.",
-                ],
-                [
-                  Heart,
-                  "People-first thinking",
-                  "Respect the spaces you live and work in, and keep the conversation clear.",
-                ],
-              ].map(([Icon, title, text]) => {
-                const I = Icon as typeof ShieldCheck;
-                return (
-                  <Reveal as="div" variant="up" key={String(title)}>
-                    <SpotlightCard className="info-card">
-                      <AnimatedIcon icon={I} animation="float" size={32} />
-                      <h3>{String(title)}</h3>
-                      <p>{String(text)}</p>
-                    </SpotlightCard>
-                  </Reveal>
-                );
-              })}
-            </RevealGroup>
-          </div>
+          <WhyShowcase />
         </div>
       </section>
-      <section id="connected-systems" className="section">
-        <div className="container connected-systems-layout">
-          <div>
-            <Eyebrow>CONNECTED SYSTEMS</Eyebrow>
-            <h2>
-              One connected view
-              <br />
-              <em>of your space.</em>
-            </h2>
-            <p className="section-intro">
-              From comfort and airflow to the essential systems behind the walls, we take a
-              connected view of your space.
-            </p>
-          </div>
-          <BuildingMoment
-            image={images.why}
-            imageAlt="Illustrative building systems view"
-            exploded
-            allowOverview
-          />
-        </div>
-      </section>
-      <section id="process" className="section">
+
+      <section id="our-approach" className="section">
         <div className="container">
-          <SectionHeading label="OUR PROCESS" title="A thoughtful way to work" />
+          <div className="section-heading">
+            <div>
+              <Eyebrow>OUR APPROACH</Eyebrow>
+              <h2>
+                Understand first. <em>Then plan the work.</em>
+              </h2>
+              <p>
+                Start with your property and requirements, then consider appropriate next steps.
+              </p>
+            </div>
+          </div>
           <Process />
         </div>
       </section>
-      <section id="people" className="section services-section">
-        <div className="container content-two">
-          <div>
-            <Eyebrow>OUR PEOPLE</Eyebrow>
-            <h2>
-              The expertise
-              <br />
-              <em>behind EcoNex.</em>
-            </h2>
-            <p>
-              Team profiles, approved photographs and verified qualifications will be added here
-              once supplied by EcoNex.
-            </p>
+
+      <section id="clients" className="section services-section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <Eyebrow>OUR CLIENTS</Eyebrow>
+              <h2>
+                Relationships and credentials, <em>shared with approval.</em>
+              </h2>
+              <p>
+                Client names, certifications, memberships and property management relationships will
+                be added after EcoNex provides and approves the details.
+              </p>
+            </div>
           </div>
-          <div className="empty-panel">
-            <h3>Official company information</h3>
-            <p>
-              Company history, team details, qualifications and certifications are awaiting
-              confirmation. We do not present sample names, credentials or achievements as real.
-            </p>
+          <div className="client-information-grid">
+            {clientInformation.map((group) => (
+              <section
+                className="client-information-card"
+                key={group.id}
+                aria-labelledby={group.id}
+              >
+                <h3 id={group.id}>{group.title}</h3>
+                {group.items.length ? (
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Information pending EcoNex approval.</p>
+                )}
+              </section>
+            ))}
           </div>
         </div>
       </section>

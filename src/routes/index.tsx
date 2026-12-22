@@ -6,13 +6,12 @@ import { BuildingExplorer } from "../components/building-explorer";
 import { BeforeAfterComparison } from "../components/before-after-comparison";
 import { HeroStory } from "../components/hero-story";
 import { ServiceShowcase } from "../components/service-showcase";
-import { WhyShowcase } from "../components/why-showcase";
 import { Reveal, RevealGroup } from "../components/reveal";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Engineering Better Living",
-      "Professional HVAC, plumbing, electrical and building maintenance solutions for residential and commercial spaces in Canada.",
+      "Explore condominium HVAC in-suite maintenance, preventive maintenance, project solutions and repair services in Canada.",
     ),
   component: Home,
 });
@@ -21,6 +20,94 @@ function Home() {
     <>
       <HeroStory />
       <TrustBar />
+      <section
+        className="section home-destinations"
+        aria-label="EcoNex information and destinations"
+      >
+        <div className="container">
+          <SectionHeading
+            label="DISCOVER ECONEX"
+            title={
+              <>
+                Property care, <em>made clearer.</em>
+              </>
+            }
+            description="Learn about our services, approach, and the information available for your property."
+          />
+          <div className="home-destination-grid">
+            <Link to="/about" className="home-destination-card">
+              <img
+                src={images.architecture}
+                alt="Modern building exterior"
+                loading="lazy"
+                width="800"
+                height="560"
+              />
+              <div>
+                <span>01 / ABOUT US</span>
+                <h3>Who we are</h3>
+                <p>Meet EcoNex Air Systems and explore our connected building service portfolio.</p>
+                <b>
+                  About EcoNex <ArrowUpRight size={18} />
+                </b>
+              </div>
+            </Link>
+            <Link to="/about" hash="why-econex" className="home-destination-card">
+              <img
+                src={images.why}
+                alt="Building maintenance equipment"
+                loading="lazy"
+                width="800"
+                height="560"
+              />
+              <div>
+                <span>02 / WHY ECONEX</span>
+                <h3>A connected approach</h3>
+                <p>See how our service offering and approach fit together.</p>
+                <b>
+                  Why EcoNex <ArrowUpRight size={18} />
+                </b>
+              </div>
+            </Link>
+            <Link to="/contact" className="home-destination-card">
+              <img
+                src={images.residential}
+                alt="Residential property"
+                loading="lazy"
+                width="800"
+                height="560"
+              />
+              <div>
+                <span>03 / SERVICE AREA</span>
+                <h3>Canada</h3>
+                <p>Contact EcoNex to confirm service availability for your property.</p>
+                <b>
+                  Ask about your area <ArrowUpRight size={18} />
+                </b>
+              </div>
+            </Link>
+            <Link to="/about" hash="clients" className="home-destination-card">
+              <img
+                src={images.maintenance}
+                alt="Commercial building systems"
+                loading="lazy"
+                width="800"
+                height="560"
+              />
+              <div>
+                <span>04 / OUR CLIENTS</span>
+                <h3>Client information</h3>
+                <p>
+                  Approved client, certification and membership details will be added when supplied.
+                </p>
+                <b>
+                  Our Clients <ArrowUpRight size={18} />
+                </b>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
       <section id="explore" className="section explorer-section">
         <div className="container">
           <SectionHeading
@@ -59,11 +146,6 @@ function Home() {
             </Link>
           </SectionHeading>
           <ServiceShowcase />
-        </div>
-      </section>
-      <section className="section why-section">
-        <div className="container">
-          <WhyShowcase />
         </div>
       </section>
       <section id="how-we-work" className="section">

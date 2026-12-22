@@ -25,30 +25,41 @@ describe("WhyShowcase", () => {
 
     expect(container.querySelectorAll(".why-showcase-row")).toHaveLength(5);
     expect(container.querySelectorAll(".why-card")).toHaveLength(5);
-    expect(getRow(container, "Professional expertise")).toHaveAttribute("aria-current", "true");
+    expect(getRow(container, "Condominium HVAC service options")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("makes row 3 active and changes the front card", () => {
     const { container } = render(<WhyShowcase />);
 
-    fireEvent.click(getRow(container, "Quality workmanship"));
+    fireEvent.click(getRow(container, "Property-specific requirements"));
 
-    expect(getRow(container, "Quality workmanship")).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("article", { name: "Quality workmanship" })).toBeInTheDocument();
+    expect(getRow(container, "Property-specific requirements")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(
+      screen.getByRole("article", { name: "Property-specific requirements" }),
+    ).toBeInTheDocument();
   });
 
   it("advances on animation end and wraps from 5 to 1", () => {
     const { container } = render(<WhyShowcase />);
 
     fireEvent.animationEnd(screen.getByTestId("why-progress"));
-    expect(getRow(container, "Reliable, practical solutions")).toHaveAttribute(
+    expect(getRow(container, "Start with your requirements")).toHaveAttribute(
       "aria-current",
       "true",
     );
 
-    fireEvent.click(getRow(container, "Complete building care"));
+    fireEvent.click(getRow(container, "A preventive approach"));
     fireEvent.animationEnd(screen.getByTestId("why-progress"));
-    expect(getRow(container, "Professional expertise")).toHaveAttribute("aria-current", "true");
+    expect(getRow(container, "Condominium HVAC service options")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("toggles the pause button and stops autoplay while paused", () => {
@@ -59,7 +70,10 @@ describe("WhyShowcase", () => {
     expect(screen.getByRole("button", { name: "Play slideshow" })).toBeInTheDocument();
 
     fireEvent.animationEnd(screen.getByTestId("why-progress"));
-    expect(getRow(container, "Professional expertise")).toHaveAttribute("aria-current", "true");
+    expect(getRow(container, "Condominium HVAC service options")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("does not autoplay under reduced motion", () => {
@@ -80,17 +94,20 @@ describe("WhyShowcase", () => {
     const { container } = render(<WhyShowcase />);
 
     fireEvent.animationEnd(screen.getByTestId("why-progress"));
-    expect(getRow(container, "Professional expertise")).toHaveAttribute("aria-current", "true");
+    expect(getRow(container, "Condominium HVAC service options")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 
   it("moves to the next item with ArrowDown", () => {
     const { container } = render(<WhyShowcase />);
-    const firstRow = getRow(container, "Professional expertise");
+    const firstRow = getRow(container, "Condominium HVAC service options");
 
     firstRow.focus();
     fireEvent.keyDown(firstRow, { key: "ArrowDown" });
 
-    const nextRow = getRow(container, "Reliable, practical solutions");
+    const nextRow = getRow(container, "Start with your requirements");
     expect(nextRow).toHaveFocus();
     expect(nextRow).toHaveAttribute("aria-current", "true");
   });

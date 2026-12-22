@@ -33,37 +33,37 @@ function Industries() {
   const spaces = [
     {
       title: "Homes & apartments",
-      text: "Everyday comfort, reliable water systems and considered electrical maintenance.",
+      text: "Explore in-suite HVAC maintenance options for residential properties.",
       icon: Home,
       image: homesImage,
     },
     {
       title: "Offices & workplaces",
-      text: "Cooling, ventilation and essential building systems for productive environments.",
+      text: "Discuss whether the preventive maintenance category fits your property requirements.",
       icon: Building2,
       image: officesImage,
     },
     {
       title: "Retail & commercial",
-      text: "Property care that considers customer-facing spaces and business needs.",
+      text: "Discuss property HVAC requirements and confirm service availability.",
       icon: Store,
       image: retailImage,
     },
     {
       title: "Hospitality properties",
-      text: "Maintenance requirements for guest comfort and everyday operations.",
+      text: "Discuss property HVAC requirements and confirm service availability.",
       icon: Hotel,
       image: hospitalityImage,
     },
     {
       title: "Facilities & warehouses",
-      text: "Coordinated inspections and equipment maintenance for working facilities.",
+      text: "Discuss property HVAC requirements and confirm service availability.",
       icon: Warehouse,
       image: facilitiesImage,
     },
     {
       title: "Food & beverage spaces",
-      text: "Refrigeration, airflow and essential system requirements in food service environments.",
+      text: "Discuss property HVAC requirements and confirm service availability.",
       icon: Utensils,
       image: foodImage,
     },
@@ -168,17 +168,23 @@ function Industries() {
               <Link to="/request-quote" className="text-link">
                 Discuss your requirements <ArrowUpRight size={17} />
               </Link>
-              <div className="connected-service-chips">
-                <span>Connected services</span>
-                {linkedServices.map(
-                  (service) =>
-                    service && (
-                      <Link key={service.slug} to="/services/$slug" params={{ slug: service.slug }}>
-                        {service.title}
-                      </Link>
-                    ),
-                )}
-              </div>
+              {linkedServices.some(Boolean) && (
+                <div className="connected-service-chips">
+                  <span>Related in-suite services</span>
+                  {linkedServices.map(
+                    (service) =>
+                      service && (
+                        <Link
+                          key={service.slug}
+                          to="/services/$slug"
+                          params={{ slug: service.slug }}
+                        >
+                          {service.title}
+                        </Link>
+                      ),
+                  )}
+                </div>
+              )}
             </div>
             <button
               type="button"

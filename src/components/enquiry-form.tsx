@@ -1,65 +1,76 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { contactSchema, quoteSchema } from "../lib/form-validation";
-import { services, districts } from "../data/content";
-export function EnquiryForm({ quote = false }: { quote?: boolean }) {
+import { serviceCategories, services } from "../data/content";
+import { propertyClassifications } from "../data/client-config";
+import { PrototypeConfirmation } from "./prototype-confirmation";
+
+export function EnquiryForm({
+  quote = false,
+  initialCategory = "",
+  initialService = "",
+}: {
+  quote?: boolean;
+  initialCategory?: string;
+  initialService?: string;
+}) {
   const [done, setDone] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [messageLength, setMessageLength] = useState(0);
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+  const [category, setCategory] = useState(initialCategory);
+  const [service, setService] = useState(initialService);
+  const options = services.filter((item) => item.categorySlug === category);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
     const result = (quote ? quoteSchema : contactSchema).safeParse({
       ...data,
       consent: data["consent"] === "on",
     });
     if (!result.success) {
       const next: Record<string, string> = {};
-      for (const i of result.error.issues) next[String(i.path[0])] = i.message;
+      for (const issue of result.error.issues) next[String(issue.path[0])] = issue.message;
       setErrors(next);
       return;
     }
     setErrors({});
     setDone(true);
   }
+
   const error = (key: string) =>
     errors[key] ? (
       <span className="field-error" id={`error-${key}`}>
         {errors[key]}
       </span>
     ) : null;
-  if (done)
+
+  if (done) {
     return (
-      <div className="form-panel success-panel" role="status">
-        <CheckCircle2 size={45} />
-        <h2>Demo enquiry prepared.</h2>
-        <p>
-          Your information has not been sent to EcoNex. This website demonstrates the request
-          process only.
-        </p>
-        <p>
-          To make a real enquiry, call{" "}
-          <a className="text-link" href="tel:+14164538380">
-            +1 (416) 453-8380
-          </a>
-          .
-        </p>
-        <button className="button outline" onClick={() => setDone(false)}>
-          Prepare another demo enquiry
-        </button>
-      </div>
+      <PrototypeConfirmation
+        onRestart={() => {
+          setDone(false);
+          setCategory(initialCategory);
+          setService(initialService);
+          setErrors({});
+          setMessageLength(0);
+        }}
+        restartLabel="Prepare another demonstration"
+      />
     );
+  }
+
   return (
     <form className="form-panel" onSubmit={submit} noValidate>
       <h2>{quote ? "Tell us about your project." : "Let’s start a conversation."}</h2>
       <div className="draft-notice">
-        Frontend demonstration only. This form does not send messages to EcoNex. For a real enquiry,
-        call +94 71 111 1111.
+        Demonstration only. This form validates your information in this page but does not send or
+        save it.
       </div>
       <div className="form-grid">
         <label className="field">
-          Full name
+          Contact name <span aria-hidden="true">*</span>
           <input
             name="name"
             autoComplete="name"
@@ -71,27 +82,29 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
           {error("name")}
         </label>
         <label className="field">
-          Phone number
+          Phone number <span aria-hidden="true">*</span>
           <input
             name="phone"
             type="tel"
             autoComplete="tel"
-            placeholder="0712345678"
-            maxLength={13}
+            placeholder="Include country code if needed"
+            maxLength={30}
             aria-invalid={!!errors["phone"]}
+            aria-describedby={errors["phone"] ? "error-phone" : undefined}
             required
           />
           {error("phone")}
         </label>
       </div>
       <label className="field">
-        Email address
+        Email address <span aria-hidden="true">*</span>
         <input
           type="email"
           name="email"
           autoComplete="email"
           maxLength={255}
           aria-invalid={!!errors["email"]}
+          aria-describedby={errors["email"] ? "error-email" : undefined}
           required
         />
         {error("email")}
@@ -106,47 +119,97 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
           </label>
           <div className="form-grid">
             <label className="field">
-              Property type
-              <select name="property">
-                <option value="">Select property type</option>
-                {["Residential", "Commercial", "Other"].map((x) => (
-                  <option key={x}>{x}</option>
+              Property classification <span aria-hidden="true">*</span>
+              <select
+                name="property"
+                defaultValue=""
+                required
+                aria-invalid={!!errors["property"]}
+                aria-describedby={errors["property"] ? "error-property" : undefined}
+              >
+                <option value="">Select a property classification</option>
+                {propertyClassifications.map((value) => (
+                  <option key={value}>{value}</option>
                 ))}
               </select>
               {error("property")}
             </label>
             <label className="field">
-              District
-              <select name="district">
-                <option value="">Select a district</option>
-                {districts.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              {error("district")}
+              Building address <span aria-hidden="true">*</span>
+              <input
+                name="address"
+                autoComplete="street-address"
+                maxLength={300}
+                required
+                aria-invalid={!!errors["address"]}
+                aria-describedby={errors["address"] ? "error-address" : undefined}
+              />
+              {error("address")}
             </label>
           </div>
         </fieldset>
       )}
-      <label className="field">
-        Service required
-        <select name="service">
-          <option value="">Select a service{quote ? "" : " (optional)"}</option>
-          {services.map((s) => (
-            <option key={s.slug} value={s.slug}>
-              {s.title}
+      <div className="form-grid">
+        <label className="field">
+          Service category {quote && <span aria-hidden="true">*</span>}
+          <select
+            name="categorySlug"
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setService("");
+              setErrors((previous) => ({ ...previous, categorySlug: "", service: "" }));
+            }}
+            aria-invalid={!!errors["categorySlug"]}
+            aria-describedby={errors["categorySlug"] ? "error-categorySlug" : undefined}
+            required={quote}
+          >
+            <option value="">Select a category{quote ? "" : " (optional)"}</option>
+            {serviceCategories.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+          {error("categorySlug")}
+        </label>
+        <label className="field">
+          Service{" "}
+          {quote && category !== "preventive-maintenance" && <span aria-hidden="true">*</span>}
+          <select
+            name="service"
+            value={service}
+            onChange={(event) => setService(event.target.value)}
+            disabled={!category || category === "preventive-maintenance"}
+            aria-invalid={!!errors["service"]}
+            aria-describedby={errors["service"] ? "error-service" : undefined}
+            required={quote && category !== "preventive-maintenance"}
+          >
+            <option value="">
+              {category === "preventive-maintenance"
+                ? "Describe your requirement below"
+                : "Select a service"}
             </option>
-          ))}
-          {quote && <option value="multiple">Multiple services / maintenance plan</option>}
-        </select>
-        {error("service")}
-      </label>
+            {options.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+          {category === "preventive-maintenance" && (
+            <small>
+              No additional services are confirmed in this category yet. Describe your needs below.
+            </small>
+          )}
+          {error("service")}
+        </label>
+      </div>
       {quote && (
         <fieldset className="form-fieldset">
-          <legend>Timing and budget</legend>
+          <legend>Timing and budget (optional)</legend>
           <div className="form-grid">
             <label className="field">
-              Budget (optional)
+              Budget context
               <select name="budget">
                 <option value="">Prefer to discuss</option>
                 <option>Assessment required</option>
@@ -154,7 +217,7 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
               </select>
             </label>
             <label className="field">
-              Preferred timing (optional)
+              Preferred timing
               <select name="timing">
                 <option value="">Flexible</option>
                 <option>As soon as practical</option>
@@ -166,12 +229,13 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
         </fieldset>
       )}
       <label className="field">
-        {quote ? "Project details" : "Your message"}
+        {quote ? "Project details" : "Your message"} <span aria-hidden="true">*</span>
         <textarea
           name="message"
           maxLength={2000}
           placeholder="Describe your property and the support you need…"
           aria-invalid={!!errors["message"]}
+          aria-describedby={errors["message"] ? "error-message" : undefined}
           required
           onChange={(event) => setMessageLength(event.currentTarget.value.length)}
         />
@@ -181,22 +245,25 @@ export function EnquiryForm({ quote = false }: { quote?: boolean }) {
         {error("message")}
       </label>
       <label className="form-checkbox">
-        <input type="checkbox" name="consent" required />
+        <input
+          type="checkbox"
+          name="consent"
+          required
+          aria-invalid={!!errors["consent"]}
+          aria-describedby={errors["consent"] ? "error-consent" : undefined}
+        />
         <span>
-          I understand this is a demonstration and my enquiry will not be sent. I have read the{" "}
+          I understand this is a demonstration and my information will not be sent or saved. I have
+          read the{" "}
           <Link to="/privacy-policy" className="text-link">
             Privacy Policy
           </Link>
           .
         </span>
       </label>
-      {errors["consent"] && (
-        <p className="error-banner" role="alert">
-          {errors["consent"]}
-        </p>
-      )}
+      {error("consent")}
       <button className="button" type="submit">
-        Prepare demo {quote ? "quote request" : "enquiry"} <ArrowUpRight size={17} />
+        Prepare demonstration {quote ? "quote" : "enquiry"} <ArrowUpRight size={17} />
       </button>
     </form>
   );

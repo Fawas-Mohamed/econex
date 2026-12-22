@@ -1,260 +1,418 @@
 import logo from "../assets/econex-logo.png.asset.json";
 import architecture from "../assets/hero-building.png";
 import hvac from "../assets/svc-hvac.webp";
-import plumbing from "../assets/svc-plumbing.webp";
-import electrical from "../assets/svc-electrical.webp";
 import maintenance from "../assets/svc-building-maintenance.webp";
 import ventilation from "../assets/svc-ventilation.webp";
-import refrigeration from "../assets/svc-refrigeration.webp";
 import installationRepair from "../assets/svc-installation-repair.webp";
-import otherServices from "../assets/svc-other.webp";
 import why from "../assets/why-econex.webp";
-import expertise from "../assets/expertise.webp";
 import residential from "../assets/residential.webp";
 import villa from "../assets/proj-villa.png";
-import {
-  AirVent,
-  Droplets,
-  Zap,
-  Building2,
-  Wind,
-  Snowflake,
-  Wrench,
-  Settings2,
-} from "lucide-react";
+import { AirVent, Droplets, Building2, Wind, Wrench, Settings2 } from "lucide-react";
 export const images = {
   architecture,
   logo: logo.url,
   hvac,
-  electrical,
+  electrical: installationRepair,
   maintenance,
   why,
   residential,
   villa,
 };
-export const services = [
+export const serviceCategories = [
   {
-    slug: "hvac-air-conditioning",
-    number: "01",
-    title: "HVAC & Air Conditioning",
-    short: "Comfort, perfectly engineered.",
+    slug: "in-suite-maintenance",
+    title: "In-Suite Maintenance",
+    short: "Planned care for equipment inside condominium suites.",
     description:
-      "Create a comfortable indoor environment with air conditioning installation, diagnostics, repairs and preventive care.",
+      "Explore preventive maintenance for fan coils, heat pumps, ERVs, dryer vents and hallway grilles.",
     image: hvac,
     icon: AirVent,
-    category: "Comfort",
-    features: [
-      "Air conditioning installation",
-      "Cooling performance diagnostics",
-      "Filter and coil cleaning",
-      "Preventive system maintenance",
-    ],
-    problems: [
-      "Uneven cooling or weak airflow",
-      "Unusual noises and water leaks",
-      "Higher energy use",
-    ],
-    benefit:
-      "A more comfortable space, with a system maintained for dependable everyday performance.",
   },
   {
-    slug: "plumbing",
-    number: "02",
-    title: "Plumbing",
-    short: "Reliable flow. Everyday peace of mind.",
+    slug: "preventive-maintenance",
+    title: "Preventive Maintenance",
+    short: "A planned approach to equipment care.",
     description:
-      "Practical solutions for water supply, drainage and plumbing systems in homes and commercial properties.",
-    image: plumbing,
-    icon: Droplets,
-    category: "Essential systems",
-    features: [
-      "Leak inspection and repair",
-      "Water supply installations",
-      "Drainage troubleshooting",
-      "Fixture replacement",
-    ],
-    problems: ["Leaking pipes and fittings", "Low water pressure", "Slow or blocked drainage"],
-    benefit: "Help protect your property and keep everyday water systems working properly.",
-  },
-  {
-    slug: "electrical",
-    number: "03",
-    title: "Electrical",
-    short: "Powering safer, better spaces.",
-    description:
-      "Thoughtful electrical installation, fault finding and maintenance for the systems your property relies on.",
-    image: electrical,
-    icon: Zap,
-    category: "Essential systems",
-    features: [
-      "Electrical fault diagnosis",
-      "Lighting installation",
-      "Distribution board inspection",
-      "Wiring and system maintenance",
-    ],
-    problems: ["Repeated circuit trips", "Faulty lighting or outlets", "Ageing wiring"],
-    benefit: "A considered approach to the electrical needs of your property.",
-  },
-  {
-    slug: "building-maintenance",
-    number: "04",
-    title: "Building Maintenance",
-    short: "Complete care for your property.",
-    description:
-      "Coordinated building care that brings your property’s essential maintenance requirements together.",
+      "Discuss a maintenance program for your property. The exact building-wide service classification is awaiting EcoNex confirmation.",
     image: maintenance,
     icon: Building2,
-    category: "Property care",
-    features: [
-      "Building condition inspections",
-      "Routine property upkeep",
-      "Coordinated repairs",
-      "Preventive maintenance planning",
-    ],
-    problems: [
-      "Recurring maintenance issues",
-      "Uncoordinated repair work",
-      "Wear across building systems",
-    ],
-    benefit: "Make property care easier with an organised approach to maintenance.",
   },
   {
-    slug: "ventilation",
-    number: "05",
-    title: "Ventilation",
-    short: "Better air. Better environments.",
-    description:
-      "Ventilation installation and maintenance that helps your spaces breathe, from domestic rooms to commercial facilities.",
-    image: ventilation,
-    icon: Wind,
-    category: "Comfort",
-    features: [
-      "Ventilation system installation",
-      "Extractor fan maintenance",
-      "Airflow checks",
-      "Ductwork inspection",
-    ],
-    problems: ["Stale indoor air", "Excess humidity", "Poor extraction"],
-    benefit: "Improve airflow and support a more comfortable indoor environment.",
-  },
-  {
-    slug: "refrigeration",
-    number: "06",
-    title: "Refrigeration",
-    short: "Keeping the right temperature.",
-    description:
-      "Installation, inspection and repair support for refrigeration equipment in residential and commercial settings.",
-    image: refrigeration,
-    icon: Snowflake,
-    category: "Comfort",
-    features: [
-      "Equipment installation",
-      "Temperature troubleshooting",
-      "Refrigeration repairs",
-      "Preventive equipment care",
-    ],
-    problems: [
-      "Inconsistent temperatures",
-      "Unexpected equipment noise",
-      "Frost or condensation issues",
-    ],
-    benefit: "Practical equipment care for the cooling your home or business depends on.",
-  },
-  {
-    slug: "installation-repair",
-    number: "07",
-    title: "Installation & Repair",
-    short: "Set up right. Put right.",
-    description:
-      "Professional support for new equipment installations and repairs to existing building systems.",
+    slug: "project-solutions",
+    title: "Project Solutions",
+    short: "Plan equipment retrofit and replacement work.",
+    description: "Explore fan coil retrofit and heat pump replacement project enquiries.",
     image: installationRepair,
     icon: Wrench,
-    category: "Property care",
-    features: [
-      "Equipment assessment",
-      "New system installation",
-      "Existing equipment repairs",
-      "Post-installation checks",
-    ],
-    problems: [
-      "Equipment that no longer performs",
-      "Replacement requirements",
-      "Unfinished installation work",
-    ],
-    benefit: "An appropriate solution based on the condition and requirements of your equipment.",
   },
   {
-    slug: "other-services",
-    number: "08",
-    title: "Other Services",
-    short: "Your requirement. Our attention.",
-    description:
-      "Have a property requirement that does not fit a category? Describe it so the appropriate next steps can be discussed.",
-    image: otherServices,
+    slug: "repair-and-services",
+    title: "Repair and Services",
+    short: "Get help with HVAC faults, replacements and urgent issues.",
+    description: "Explore repair and service options for condominium HVAC equipment.",
+    image: ventilation,
     icon: Settings2,
-    category: "Property care",
-    features: [
-      "Individual requirement review",
-      "Property support enquiries",
-      "Multi-system requirements",
-      "Scope assessment",
-    ],
-    problems: [
-      "Unclear maintenance requirements",
-      "Several issues across systems",
-      "A specialised property concern",
-    ],
-    benefit: "Start with a clear understanding of your requirement before deciding on a solution.",
   },
+] as const;
+export type ServiceCategory = (typeof serviceCategories)[number];
+
+const categoryTitle = (slug: string) =>
+  serviceCategories.find((category) => category.slug === slug)!.title;
+const item = (
+  slug: string,
+  number: string,
+  title: string,
+  categorySlug: string,
+  short: string,
+  description: string,
+  image: string,
+  icon: typeof AirVent,
+  features: string[],
+  problems: string[],
+  benefit: string,
+) => ({
+  slug,
+  number,
+  title,
+  categorySlug,
+  category: categoryTitle(categorySlug),
+  short,
+  description,
+  image,
+  icon,
+  features,
+  problems,
+  benefit,
+});
+
+export const services = [
+  item(
+    "fan-coil-preventive-maintenance",
+    "01",
+    "Fan Coil Preventive Maintenance",
+    "in-suite-maintenance",
+    "Keep your in-suite fan coil clean, checked and ready for seasonal use.",
+    "A maintenance visit can include accessible filter and grille care, coil and drain inspection, airflow checks and a clear record of observed conditions. Final scope depends on the equipment and approved EcoNex procedures.",
+    hvac,
+    AirVent,
+    [
+      "Filter and grille inspection",
+      "Coil and drain care",
+      "Blower and water-side visual checks",
+      "Airflow and temperature observations",
+    ],
+    [
+      "Reduced airflow",
+      "Unusual noise",
+      "Water around the unit",
+      "Inconsistent heating or cooling",
+      "Musty odours",
+    ],
+    "A planned inspection can identify visible maintenance needs and provide a clearer record of the unit's condition.",
+  ),
+  item(
+    "heat-pump-preventive-maintenance",
+    "02",
+    "Heat Pump Preventive Maintenance",
+    "in-suite-maintenance",
+    "Plan routine attention for an in-suite heat pump.",
+    "A preventive visit is an opportunity to review accessible filters, airflow, controls and visible equipment condition. Service scope is confirmed against the installed model.",
+    hvac,
+    AirVent,
+    [
+      "Filter and airflow review",
+      "Accessible component inspection",
+      "Control operation observations",
+    ],
+    ["Reduced airflow", "Unusual noise", "Inconsistent temperatures"],
+    "Routine attention helps property teams and residents understand equipment condition.",
+  ),
+  item(
+    "dryer-vent-preventive-maintenance",
+    "03",
+    "Dryer Vent Preventive Maintenance",
+    "in-suite-maintenance",
+    "Keep the dryer exhaust path on the maintenance plan.",
+    "Arrange an assessment of the accessible dryer vent path and discuss cleaning requirements for the suite or building.",
+    ventilation,
+    Wind,
+    ["Accessible vent path review", "Cleaning scope discussion", "Condition notes"],
+    ["Longer drying times", "Visible lint", "Poor exhaust flow"],
+    "A clear maintenance scope helps address lint and airflow concerns.",
+  ),
+  item(
+    "erv-preventive-maintenance",
+    "04",
+    "ERV Preventive Maintenance",
+    "in-suite-maintenance",
+    "Support the condition and airflow of an in-suite energy recovery ventilator.",
+    "ERV maintenance can include filter and core review, accessible condensate care, fan inspection and control observations, subject to the unit manufacturer's instructions and approved EcoNex scope.",
+    ventilation,
+    Wind,
+    [
+      "Filter inspection",
+      "Core condition review",
+      "Accessible drain and pan check",
+      "Fan and control observations",
+    ],
+    ["Stuffy rooms", "Dust around grilles", "Unusual operating noise", "Persistent odours"],
+    "A planned review helps make visible ERV maintenance needs easier to understand.",
+  ),
+  item(
+    "hallway-grille-cleaning",
+    "05",
+    "Hallway Grille Cleaning",
+    "in-suite-maintenance",
+    "Coordinate cleaning of accessible hallway grilles.",
+    "Discuss a building or suite program for cleaning accessible hallway grilles. Access, surfaces and the exact cleaning scope should be confirmed before scheduling.",
+    ventilation,
+    Wind,
+    ["Access and surface review", "Cleaning scope confirmation", "Program coordination"],
+    ["Visible dust", "Airflow concerns", "Grille buildup"],
+    "A defined scope supports consistent maintenance coordination.",
+  ),
+  item(
+    "fan-coil-retrofit",
+    "06",
+    "Fan Coil Retrofit",
+    "project-solutions",
+    "Discuss a planned fan coil retrofit for your property.",
+    "A retrofit enquiry starts with the building context, existing equipment and project requirements. Scope, feasibility and next steps require property-specific review.",
+    hvac,
+    Wrench,
+    [
+      "Review building and equipment context",
+      "Discuss project requirements",
+      "Confirm a property-specific scope",
+    ],
+    ["Ageing equipment", "Repeated repair needs", "Planned system upgrades"],
+    "A structured enquiry gives the project team the information needed to discuss next steps.",
+  ),
+  item(
+    "heat-pump-replacement",
+    "07",
+    "Heat Pump Replacement",
+    "project-solutions",
+    "Plan a heat pump replacement enquiry around the existing installation.",
+    "Share the equipment and property context so replacement requirements can be reviewed. No savings, timing or suitability are assumed before assessment.",
+    hvac,
+    Wrench,
+    ["Review existing equipment", "Discuss site requirements", "Confirm project scope"],
+    ["Equipment at end of service life", "Recurring performance issues", "Planned replacement"],
+    "A project discussion can clarify the information needed to assess replacement options.",
+  ),
+  item(
+    "fan-coil-repair-replacement",
+    "08",
+    "Fan Coil Repair and Replacement",
+    "repair-and-services",
+    "Describe a known repair requirement or tell us what you are noticing.",
+    "Start with the work you believe is needed, or choose symptoms to help describe the issue. These selections guide an enquiry and do not diagnose the fault.",
+    hvac,
+    Wrench,
+    [
+      "Fan coil repair enquiry",
+      "Fan coil replacement enquiry",
+      "Actuator replacement enquiry",
+      "Describe another requirement",
+    ],
+    [
+      "Unusual equipment noise",
+      "Unit not switching on",
+      "Unit not switching off",
+      "Reduced airflow",
+      "Water leakage",
+      "Heating or cooling concerns",
+    ],
+    "Clear observations help frame an enquiry. Equipment assessment is needed to establish the cause.",
+  ),
+  item(
+    "actuator-replacement",
+    "09",
+    "Actuator Replacement",
+    "repair-and-services",
+    "Enquire about an actuator that may need attention.",
+    "Describe the equipment and observed behaviour. The cause and required component should be confirmed through an appropriate assessment.",
+    hvac,
+    Wrench,
+    ["Equipment details", "Observed operation", "Repair requirement review"],
+    ["Heating or cooling not responding", "Valve operation concerns", "Unusual cycling"],
+    "A focused enquiry can help identify the equipment information needed for review.",
+  ),
+  item(
+    "heat-pump-repair-replacement",
+    "10",
+    "Heat Pump Repair and Replacement",
+    "repair-and-services",
+    "Discuss a heat pump fault or replacement requirement.",
+    "Share the symptoms or known work requirement so the equipment and appropriate next steps can be reviewed.",
+    hvac,
+    Wrench,
+    ["Repair enquiry", "Replacement enquiry", "Equipment and symptom details"],
+    ["Unusual noise", "Reduced airflow", "Inconsistent temperatures"],
+    "An assessment helps distinguish the reported symptom from its cause.",
+  ),
+  item(
+    "drain-pan-restoration",
+    "11",
+    "Drain Pan Restoration",
+    "repair-and-services",
+    "Enquire about a damaged or deteriorated HVAC drain pan.",
+    "Describe visible condition or water concerns. The pan, drain and surrounding equipment require review before a restoration scope can be confirmed.",
+    maintenance,
+    Droplets,
+    ["Condition review", "Water concern description", "Restoration scope discussion"],
+    ["Water around equipment", "Visible corrosion", "Recurring drain concerns"],
+    "A prompt, clear enquiry helps communicate visible water and equipment conditions.",
+  ),
+  item(
+    "hvac-mold-remediation",
+    "12",
+    "HVAC Mold Remediation",
+    "repair-and-services",
+    "Request a review of visible mould or persistent musty odours around HVAC equipment.",
+    "Describe what you have observed. The presence, extent and appropriate remediation approach require qualified on-site assessment; symptoms alone do not confirm mould.",
+    ventilation,
+    Wind,
+    ["Describe observed conditions", "Share equipment context", "Request an assessment"],
+    ["Musty odours", "Visible growth", "Recurring moisture"],
+    "A professional assessment is needed before deciding on remediation work.",
+  ),
+  item(
+    "thermostat-installation-replacement",
+    "13",
+    "Thermostat Installation and Replacement",
+    "repair-and-services",
+    "Enquire about installing or replacing an HVAC thermostat.",
+    "Share the existing thermostat and equipment details, if known. Compatibility and installation requirements need to be confirmed for the system.",
+    hvac,
+    Settings2,
+    ["Existing equipment details", "Installation enquiry", "Replacement enquiry"],
+    ["Controls not responding", "Inconsistent setpoint behaviour", "Planned thermostat change"],
+    "Equipment details help establish the information needed to review compatibility.",
+  ),
+  item(
+    "emergency-hvac-repair",
+    "14",
+    "Emergency HVAC Repair",
+    "repair-and-services",
+    "Describe an urgent HVAC issue and request contact about next steps.",
+    "For immediate danger, follow building emergency procedures and contact local emergency services. Website enquiries are demonstrations and are not monitored dispatch; urgent availability must be confirmed directly with EcoNex.",
+    hvac,
+    Wrench,
+    [
+      "Describe the urgent issue",
+      "Share the equipment and property context",
+      "Confirm a direct contact route",
+    ],
+    ["Active water leak", "No heating or cooling", "Equipment stopped operating"],
+    "Use a confirmed direct contact route for urgent service; this demonstration form does not dispatch a technician.",
+  ),
 ];
 export type Service = (typeof services)[number];
+export const fanCoilMaintenanceSteps = [
+  [
+    "Prepare the suite",
+    "Confirm access, isolate equipment power where appropriate and protect nearby finishes.",
+  ],
+  [
+    "Review the filter and grilles",
+    "Inspect the filter and accessible supply and return grilles; clean or replace only as the approved scope allows.",
+  ],
+  [
+    "Care for the coil",
+    "Inspect and clean accessible coil surfaces using methods and products compatible with the equipment.",
+  ],
+  [
+    "Check the drain path",
+    "Review the drain pan and condensate line, clear accessible debris and check the float switch where fitted.",
+  ],
+  [
+    "Inspect the blower",
+    "Look over the blower wheel, motor and mounts for visible buildup, noise or vibration concerns.",
+  ],
+  [
+    "Observe airflow and temperature",
+    "Check operation and note airflow or temperature observations where access and conditions allow.",
+  ],
+  [
+    "Review water-side components",
+    "Visually check accessible valves, hoses and insulation for wear or signs of seepage.",
+  ],
+  [
+    "Record findings",
+    "Summarise completed work, observations and items that may need further assessment.",
+  ],
+] as const;
+export const fanCoilRepairPaths = {
+  known: [
+    "Fan coil repair",
+    "Fan coil replacement",
+    "Actuator replacement",
+    "Other identified work",
+  ],
+  symptoms: [
+    "Unusual equipment noise",
+    "Unit not switching on",
+    "Unit not switching off",
+    "Reduced airflow",
+    "Water leakage",
+    "Heating or cooling problem",
+    "Other symptom",
+  ],
+} as const;
+export const getServiceCategoryPath = (slug: string) => `/services/${slug}` as const;
 
 export const whyPoints = [
   {
-    id: "professional-expertise",
+    id: "connected-services",
     number: "01",
-    title: "Professional expertise",
-    // Placeholder copy awaiting owner approval.
-    description: "A considered, knowledgeable approach to every property.",
-    image: expertise,
+    title: "Condominium HVAC service options",
+    description: "In-suite care, preventive maintenance, project enquiries and repair services.",
+    image: maintenance,
     accent: "#00cbb0",
   },
   {
-    id: "practical-solutions",
+    id: "understand-the-requirement",
     number: "02",
-    title: "Reliable, practical solutions",
-    // Placeholder copy awaiting owner approval.
-    description: "Practical ideas shaped around the requirements of your space.",
+    title: "Start with your requirements",
+    description: "Understand the property and the issue before considering the work required.",
     image: installationRepair,
     accent: "#f4bc58",
   },
   {
-    id: "quality-workmanship",
+    id: "residential-commercial",
     number: "03",
-    title: "Quality workmanship",
-    // Placeholder copy awaiting owner approval.
-    description: "Careful work with attention to the details that matter.",
-    image: why,
+    title: "Property-specific requirements",
+    description: "Discuss the building, equipment and scope before planning work.",
+    image: residential,
     accent: "#4ca9ed",
   },
   {
-    id: "customer-focused-service",
+    id: "multi-system-requirements",
     number: "04",
-    title: "Customer-focused service",
-    // Placeholder copy awaiting owner approval.
-    description: "Clear communication and thoughtful support throughout.",
-    image: residential,
+    title: "Start with the equipment",
+    description: "Share what is installed and what you have observed to help frame an enquiry.",
+    image: images.electrical,
     accent: "#ae95ed",
   },
   {
-    id: "complete-building-care",
+    id: "building-maintenance-services",
     number: "05",
-    title: "Complete building care",
-    // Placeholder copy awaiting owner approval.
-    description: "A connected perspective across your property’s essential systems.",
+    title: "A preventive approach",
+    description: "Discuss a planned maintenance approach for the property with EcoNex.",
     image: maintenance,
     accent: "#8acfc0",
   },
+] as const;
+
+export const heroSlogans: readonly [] | readonly [string, string, string, string, string] = [];
+
+export const clientInformation = [
+  { id: "major-clients", title: "Major clients", items: [] as string[] },
+  { id: "certifications", title: "Certifications", items: [] as string[] },
+  { id: "memberships", title: "Memberships", items: [] as string[] },
+  { id: "property-management", title: "Property management companies", items: [] as string[] },
 ] as const;
 export const projects = [
   {
@@ -301,18 +459,18 @@ export const projects = [
   },
 ];
 export const industryServices = {
-  "Homes & apartments": ["hvac-air-conditioning", "plumbing", "electrical"],
-  "Offices & workplaces": ["hvac-air-conditioning", "ventilation"],
-  "Retail & commercial": ["electrical", "hvac-air-conditioning"],
-  "Hospitality properties": ["hvac-air-conditioning", "plumbing", "electrical"],
-  "Facilities & warehouses": ["building-maintenance", "electrical"],
-  "Food & beverage spaces": ["refrigeration", "ventilation"],
+  "Homes & apartments": ["fan-coil-preventive-maintenance", "heat-pump-preventive-maintenance"],
+  "Offices & workplaces": [],
+  "Retail & commercial": [],
+  "Hospitality properties": [],
+  "Facilities & warehouses": [],
+  "Food & beverage spaces": [],
 } as const;
 export const faqs = [
   {
     category: "General",
     q: "What services does EcoNex offer?",
-    a: "EcoNex offers HVAC and air conditioning, plumbing, electrical, building maintenance, ventilation, refrigeration, installation and repair, and other property services.",
+    a: "EcoNex service enquiries cover in-suite maintenance, preventive maintenance, project solutions, and repair and services. The exact scope should be confirmed for each property.",
   },
   {
     category: "General",
@@ -332,7 +490,7 @@ export const faqs = [
   {
     category: "Electrical",
     q: "Can I request help with electrical faults?",
-    a: "Yes. Electrical fault diagnosis is part of the service offering. Do not attempt to repair live electrical equipment yourself.",
+    a: "The current catalogue focuses on condominium HVAC maintenance, projects and repairs. For an electrical concern, contact the appropriate qualified provider; never attempt to repair live equipment.",
   },
   {
     category: "Maintenance",

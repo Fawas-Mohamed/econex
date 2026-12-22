@@ -5,17 +5,18 @@ import { images, pageHead } from "../data/content";
 import { PageHero } from "../components/site";
 import { EnquiryForm } from "../components/enquiry-form";
 import { AnimatedIcon, SpotlightCard } from "../components/motion-blocks";
+import { clientConfig } from "../data/client-config";
 export const Route = createFileRoute("/contact")({
   head: () =>
     pageHead(
       "Contact Us",
-      "Contact EcoNex Air Systems at Kandy Road, Colombo, on +94 71 111 1111.",
+      "Contact EcoNex Air Systems using the existing general contact options.",
     ),
   component: Contact,
 });
 function Contact() {
   const [copyStatus, setCopyStatus] = useState("");
-  const phone = "+1 (416) 453-8380";
+  const phone = clientConfig.contactPhone.display;
 
   const copyPhone = async () => {
     try {
@@ -56,7 +57,7 @@ function Contact() {
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={Phone} animation="wiggle" size={28} />
                 <h3>Call us</h3>
-                <a href="tel:+14164538380">{phone}</a>
+                <a href={`tel:${clientConfig.contactPhone.e164}`}>{phone}</a>
                 <button type="button" className="copy-button" onClick={copyPhone}>
                   <Copy size={15} /> Copy
                 </button>
@@ -65,15 +66,18 @@ function Contact() {
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={MessageCircle} animation="pulse" size={28} />
                 <h3>Message us</h3>
-                <a href="https://wa.me/14164538380" target="_blank" rel="noreferrer">
-                  WhatsApp EcoNex ↗
-                </a>
+                {clientConfig.whatsappHref ? (
+                  <a href={clientConfig.whatsappHref} target="_blank" rel="noreferrer">
+                    WhatsApp EcoNex ↗
+                  </a>
+                ) : (
+                  <p>Messaging channel awaiting confirmation.</p>
+                )}
               </SpotlightCard>
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={MapPin} animation="float" size={28} />
                 <h3>Our address</h3>
-                <strong>Toranto</strong>
-                <p>Canada</p>
+                <p>Official business address awaiting confirmation.</p>
               </SpotlightCard>
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={Mail} animation="pulse" size={28} />
@@ -87,16 +91,8 @@ function Contact() {
                 <span />
                 <MapPin size={30} />
               </div>
-              <h3>Find us in Colombo.</h3>
-              <p>Open an address search. An exact map pin has not been confirmed.</p>
-              <a
-                className="text-link"
-                href=" "
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open Google Maps <ArrowUpRight size={17} />
-              </a>
+              <h3>Location details</h3>
+              <p>The official business address and map pin are awaiting confirmation.</p>
             </div>
           </div>
           <EnquiryForm />
