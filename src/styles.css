@@ -6222,16 +6222,16 @@ p {
 
 /* Editorial EverBreeze Comfort footer */
 .footer {
-  --footer-background: #f1f6f2;
-  --footer-heading: #102a22;
-  --footer-column-heading: #173b30;
-  --footer-copy: #52665d;
-  --footer-support: #53665e;
-  --footer-accent: #008f7a;
-  --footer-divider: rgba(16, 42, 34, 0.16);
-  --footer-cta-background: #008f7a;
+  --footer-background: var(--background);
+  --footer-heading: var(--foreground);
+  --footer-column-heading: var(--foreground);
+  --footer-copy: var(--muted-foreground);
+  --footer-support: var(--muted-foreground);
+  --footer-accent: var(--brand-accent);
+  --footer-divider: var(--border);
+  --footer-cta-background: var(--brand-accent);
   --footer-cta-text: #ffffff;
-  --footer-cta-hover-background: #007766;
+  --footer-cta-hover-background: var(--primary);
   --footer-cta-hover-text: #ffffff;
   --footer-signature-color: color-mix(in oklch, var(--footer-accent) 38%, transparent);
   position: relative;
@@ -6425,7 +6425,7 @@ p {
 .footer-signature {
   position: relative;
   display: block;
-  margin-top: clamp(64px, 9vw, 122px);
+  margin-top: clamp(24px, 2vw, 44px);
   padding: 0 16px 48px;
   border-bottom: 1px solid var(--footer-divider);
   text-align: center;
@@ -6607,7 +6607,7 @@ p {
   }
 
   .footer-signature {
-    margin-top: 76px;
+    margin-top: 44px;
   }
 }
 
@@ -6665,7 +6665,7 @@ p {
   }
 
   .footer-signature {
-    margin-top: 61px;
+    margin-top: 36px;
     padding: 0 8px 39px;
   }
 
