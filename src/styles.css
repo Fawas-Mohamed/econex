@@ -6425,7 +6425,7 @@ p {
 .footer-signature {
   position: relative;
   display: block;
-  margin-top: clamp(24px, 3vw, 48px);
+  margin-top: clamp(24px, 2vw, 44px);
   padding: 0 16px 48px;
   border-bottom: 1px solid var(--footer-divider);
   text-align: center;
