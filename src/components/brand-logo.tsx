@@ -31,5 +31,11 @@ export function BrandLogo({
   const useDarkVariant = background === "dark" || (background === "auto" && themeDark);
   const src = useDarkVariant ? brand.logos.onDark : brand.logos.onLight;
 
-  return <img className={className} src={src} alt={brand.logoAlt} width={width} height={height} />;
+  return (
+    <span
+      className={`brand-logo brand-logo--${useDarkVariant ? "dark" : "light"}${className ? ` ${className}` : ""}`}
+    >
+      <img src={src} alt={brand.logoAlt} width={width} height={height} />
+    </span>
+  );
 }
