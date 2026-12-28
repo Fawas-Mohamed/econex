@@ -4,6 +4,6 @@ export const brand = {
   logoAlt: "EverBreeze Comfort",
   logos: {
     onLight: "/EBC-Logo-ligkht.jpeg",
-    onDark: "/EBC-Logo-light.jpeg",
+    onDark: "/EBC-Logo-ligkht.jpeg",
   },
 } as const;

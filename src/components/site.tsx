@@ -160,7 +160,7 @@ export function Navbar() {
       >
         <div className="nav-inner">
           <Link to="/" aria-label="EverBreeze Comfort home" className="logo-wrap">
-            <BrandLogo background="auto" />
+            <BrandLogo background="light" />
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             <Link to="/" activeProps={{ className: "active" }} activeOptions={{ exact: true }}>
