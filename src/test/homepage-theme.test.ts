@@ -17,8 +17,8 @@ describe("homepage theme styling", () => {
     expect(site).toContain('document.documentElement.classList.toggle("dark", next)');
   });
 
-  it("uses an adaptive home header logo", () => {
-    expect(site).toContain('<BrandLogo background="auto"');
+  it("uses the light header logo in every theme", () => {
+    expect(site).toContain('<BrandLogo background="light"');
   });
 
   it("keeps emergency dispatch controls readable in the light homepage hero", () => {
