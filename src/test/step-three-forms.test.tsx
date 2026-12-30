@@ -33,6 +33,9 @@ describe("Step 3 enquiry experiences", () => {
 
   it("requires Fan Coil quote details, accepts multiple units per suite, and shows honest prototype completion", () => {
     render(<FanCoilQuoteForm />);
+    const data = new FormData(screen.getByRole("form") as HTMLFormElement);
+    expect(data.get("categorySlug")).toBe("in-suite-maintenance");
+    expect(data.get("service")).toBe("fan-coil-preventive-maintenance");
     fireEvent.click(screen.getByRole("button", { name: /Review details/i }));
     expect(screen.getByText("Select a property classification.")).toBeInTheDocument();
 

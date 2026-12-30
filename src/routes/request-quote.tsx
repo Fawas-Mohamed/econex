@@ -1,10 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useChildMatches } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { images, pageHead } from "../data/content";
+import { images, pageHead, services } from "../data/content";
 import { PageHero, Eyebrow } from "../components/site";
 import { EnquiryForm } from "../components/enquiry-form";
 import { clientConfig } from "../data/client-config";
 export const Route = createFileRoute("/request-quote")({
+  validateSearch: (search): { service?: string } =>
+    typeof search["service"] === "string" ? { service: search["service"] } : {},
   head: () =>
     pageHead(
       "Request a Quote",
@@ -13,6 +15,11 @@ export const Route = createFileRoute("/request-quote")({
   component: Quote,
 });
 function Quote() {
+  const hasChild = useChildMatches({ select: (matches) => matches.length > 0 });
+  const { service } = Route.useSearch();
+  if (hasChild) return <Outlet />;
+
+  const selected = services.find((item) => item.slug === service);
   return (
     <>
       <PageHero
@@ -61,7 +68,12 @@ function Quote() {
               Existing general contact number: {clientConfig.contactPhone.display}
             </a>
           </div>
-          <EnquiryForm quote />
+          <EnquiryForm
+            key={selected?.slug ?? ""}
+            quote
+            initialCategory={selected?.categorySlug ?? ""}
+            initialService={selected?.slug ?? ""}
+          />
         </div>
       </section>
     </>

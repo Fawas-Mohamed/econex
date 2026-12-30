@@ -1,4 +1,4 @@
-import { projects, services } from "../data/content";
+import { projects, serviceCategories, services } from "../data/content";
 
 export type BreadcrumbItem = {
   label: string;
@@ -27,7 +27,10 @@ function getDynamicTitle(pathname: string): string | undefined {
   if (!slug) return undefined;
 
   if (section === "services") {
-    return services.find((service) => service.slug === slug)?.title;
+    return (
+      serviceCategories.find((category) => category.slug === slug)?.title ??
+      services.find((service) => service.slug === slug)?.title
+    );
   }
   if (section === "projects") {
     return projects.find((project) => project.slug === slug)?.title;
@@ -51,6 +54,9 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
   if (segments.length > 1) {
     const currentLabel = getDynamicTitle(normalizedPath);
+    if (section === "services" && !currentLabel) {
+      return [{ label: "Home", href: "/" }, { label: sectionLabel, href: "/services" }];
+    }
     return [
       { label: "Home", href: "/" },
       { label: sectionLabel, href: `/${section}` },

@@ -63,17 +63,15 @@ function Contact() {
                 </button>
                 <span role="status">{copyStatus}</span>
               </SpotlightCard>
-              <SpotlightCard className="contact-item">
-                <AnimatedIcon icon={MessageCircle} animation="pulse" size={28} />
-                <h3>Message us</h3>
-                {clientConfig.whatsappHref ? (
-                  <a href={clientConfig.whatsappHref} target="_blank" rel="noreferrer">
+              {clientConfig.whatsappHref && (
+                <SpotlightCard className="contact-item">
+                  <AnimatedIcon icon={MessageCircle} animation="pulse" size={28} />
+                  <h3>Message us</h3>
+                  <a href={clientConfig.whatsappHref} target="_blank" rel="noopener noreferrer">
                     WhatsApp EverBreeze Comfort ↗
                   </a>
-                ) : (
-                  <p>Messaging channel awaiting confirmation.</p>
-                )}
-              </SpotlightCard>
+                </SpotlightCard>
+              )}
               <SpotlightCard className="contact-item">
                 <AnimatedIcon icon={MapPin} animation="float" size={28} />
                 <h3>Our address</h3>

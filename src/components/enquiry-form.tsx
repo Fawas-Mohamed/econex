@@ -70,7 +70,9 @@ export function EnquiryForm({
       </div>
       <div className="form-grid">
         <label className="field">
-          Contact name <span aria-hidden="true">*</span>
+          <span>
+            Contact name<span aria-hidden="true">&nbsp;*</span>
+          </span>
           <input
             name="name"
             autoComplete="name"
@@ -82,7 +84,9 @@ export function EnquiryForm({
           {error("name")}
         </label>
         <label className="field">
-          Phone number <span aria-hidden="true">*</span>
+          <span>
+            Phone number<span aria-hidden="true">&nbsp;*</span>
+          </span>
           <input
             name="phone"
             type="tel"
@@ -97,7 +101,9 @@ export function EnquiryForm({
         </label>
       </div>
       <label className="field">
-        Email address <span aria-hidden="true">*</span>
+        <span>
+          Email address<span aria-hidden="true">&nbsp;*</span>
+        </span>
         <input
           type="email"
           name="email"
@@ -110,7 +116,7 @@ export function EnquiryForm({
         {error("email")}
       </label>
       {quote && (
-        <fieldset className="form-fieldset">
+        <fieldset className="form-fieldset project-context">
           <legend>Project context</legend>
           <label className="field">
             Company name (optional)
@@ -119,7 +125,9 @@ export function EnquiryForm({
           </label>
           <div className="form-grid">
             <label className="field">
-              Property classification <span aria-hidden="true">*</span>
+              <span>
+                Property classification<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <select
                 name="property"
                 defaultValue=""
@@ -135,7 +143,9 @@ export function EnquiryForm({
               {error("property")}
             </label>
             <label className="field">
-              Building address <span aria-hidden="true">*</span>
+              <span>
+                Building address<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 name="address"
                 autoComplete="street-address"
@@ -151,7 +161,7 @@ export function EnquiryForm({
       )}
       <div className="form-grid">
         <label className="field">
-          Service category {quote && <span aria-hidden="true">*</span>}
+          <span>Service category{quote && <span aria-hidden="true">&nbsp;*</span>}</span>
           <select
             name="categorySlug"
             value={category}
@@ -174,8 +184,12 @@ export function EnquiryForm({
           {error("categorySlug")}
         </label>
         <label className="field">
-          Service{" "}
-          {quote && category !== "preventive-maintenance" && <span aria-hidden="true">*</span>}
+          <span>
+            Service
+            {quote && category !== "preventive-maintenance" && (
+              <span aria-hidden="true">&nbsp;*</span>
+            )}
+          </span>
           <select
             name="service"
             value={service}
@@ -229,7 +243,10 @@ export function EnquiryForm({
         </fieldset>
       )}
       <label className="field">
-        {quote ? "Project details" : "Your message"} <span aria-hidden="true">*</span>
+        <span>
+          {quote ? "Project details" : "Your message"}
+          <span aria-hidden="true">&nbsp;*</span>
+        </span>
         <textarea
           name="message"
           maxLength={2000}

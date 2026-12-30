@@ -375,6 +375,9 @@ export function BookingWizard({ initialService }: { initialService: string }) {
                 <input
                   type="checkbox"
                   checked={data.consent}
+                  required
+                  aria-invalid={!!errors["consent"]}
+                  aria-describedby={errors["consent"] ? "booking-error-consent" : undefined}
                   onChange={(e) => update("consent", e.target.checked)}
                 />
                 <span>
@@ -387,7 +390,7 @@ export function BookingWizard({ initialService }: { initialService: string }) {
           {Object.keys(errors).length > 0 && (
             <div className="error-banner" role="alert">
               {Object.entries(errors).map(([key, value]) => (
-                <div key={key}>{value}</div>
+                <div key={key} id={`booking-error-${key}`}>{value}</div>
               ))}
             </div>
           )}

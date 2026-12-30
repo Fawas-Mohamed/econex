@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check } from "lucide-react";
-import { clientInformation, images, pageHead } from "../data/content";
+import { getClientGroups, images, pageHead } from "../data/content";
 import { Eyebrow, FinalCTA, PageHero, Process } from "../components/site";
 import { WhyShowcase } from "../components/why-showcase";
 
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/about")({
 });
 
 function About() {
+  const groups = getClientGroups();
   return (
     <>
       <PageHero
@@ -99,42 +100,27 @@ function About() {
         </div>
       </section>
 
-      <section id="clients" className="section services-section">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <Eyebrow>OUR CLIENTS</Eyebrow>
-              <h2>
-                Relationships and credentials, <em>shared with approval.</em>
-              </h2>
-              <p>
-                Client names, certifications, memberships and property management relationships will
-                be added after EverBreeze Comfort provides and approves the details.
-              </p>
+      {groups.length > 0 && (
+        <section id="clients" className="section services-section">
+          <div className="container">
+            <div className="section-heading">
+              <h2>Relationships and credentials</h2>
             </div>
-          </div>
-          <div className="client-information-grid">
-            {clientInformation.map((group) => (
-              <section
-                className="client-information-card"
-                key={group.id}
-                aria-labelledby={group.id}
-              >
-                <h3 id={group.id}>{group.title}</h3>
-                {group.items.length ? (
+            <div className="client-information-grid">
+              {groups.map((group) => (
+                <section className="client-information-card" key={group.id} aria-labelledby={group.id}>
+                  <h3 id={group.id}>{group.title}</h3>
                   <ul>
                     {group.items.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
-                ) : (
-                  <p>Information pending EverBreeze Comfort approval.</p>
-                )}
-              </section>
-            ))}
+                </section>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       <FinalCTA />
     </>
   );

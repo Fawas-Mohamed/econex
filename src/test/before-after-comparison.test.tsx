@@ -72,3 +72,21 @@ describe("Before & After comparison", () => {
     expect(setPointerCapture).toHaveBeenCalledWith(1);
   });
 });
+
+it.each([0, 1, 50, 99, 100])("keeps the split and labels consistent at %i percent", (position) => {
+  render(<BeforeAfterComparison />);
+  const slider = screen.getByRole("slider");
+  const viewport = slider.parentElement!;
+  vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue({ left: 0, width: 400 } as DOMRect);
+  fireEvent(viewport, new MouseEvent("pointerdown", { bubbles: true, clientX: 4 * position }));
+  expect(slider).toHaveAttribute("aria-valuenow", String(position));
+  expect(slider.style.getPropertyValue("--split")).toBe(position + "%");
+  expect(screen.queryByText("Before") !== null).toBe(position >= 25);
+  expect(screen.queryByText("After") !== null).toBe(position <= 75);
+  fireEvent.keyDown(slider, { key: "Home" });
+  expect(screen.queryByText("Before")).toBeNull();
+  expect(screen.getByText("After")).toBeVisible();
+  fireEvent.keyDown(slider, { key: "End" });
+  expect(screen.queryByText("After")).toBeNull();
+  expect(screen.getByText("Before")).toBeVisible();
+});

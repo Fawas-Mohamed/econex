@@ -252,7 +252,9 @@ export function ScopeEstimator() {
         {step === 2 && (
           <div className="scope-fields">
             <label className="field">
-              Building address <span aria-hidden="true">*</span>
+              <span>
+                Building address<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 autoComplete="street-address"
                 maxLength={300}
@@ -265,7 +267,9 @@ export function ScopeEstimator() {
               {fieldError("address")}
             </label>
             <label className="field">
-              Describe your requirement <span aria-hidden="true">*</span>
+              <span>
+                Describe your requirement<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <textarea
                 rows={4}
                 maxLength={2000}
@@ -332,7 +336,9 @@ export function ScopeEstimator() {
         {step === 3 && (
           <div className="scope-fields">
             <label className="field">
-              Contact name <span aria-hidden="true">*</span>
+              <span>
+                Contact name<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 autoComplete="name"
                 maxLength={100}
@@ -345,7 +351,9 @@ export function ScopeEstimator() {
               {fieldError("name")}
             </label>
             <label className="field">
-              Contact email <span aria-hidden="true">*</span>
+              <span>
+                Contact email<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 type="email"
                 autoComplete="email"
@@ -359,7 +367,9 @@ export function ScopeEstimator() {
               {fieldError("email")}
             </label>
             <label className="field">
-              Phone number <span aria-hidden="true">*</span>
+              <span>
+                Phone number<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 type="tel"
                 autoComplete="tel"
