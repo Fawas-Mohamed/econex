@@ -13,23 +13,11 @@ import {
   type ReactNode,
 } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Box,
-  Building2,
-  Check,
-  Eye,
-  Focus,
-  Layers,
-  RotateCcw,
-  X,
-} from "lucide-react";
-import buildingCutaway from "../assets/building-cutaway.png";
+import { ArrowUpRight, Building2, Check, Eye, Focus, Layers, RotateCcw } from "lucide-react";
 import type { FloorSelection, SystemId } from "../lib/building-systems";
 import { explorerChapters, type ExplorerChapter } from "../lib/explorer-chapters";
 import { useMediaQuery } from "../hooks/use-media-query";
 import { useScrollSteps } from "../hooks/use-scroll-steps";
-import { shouldOfferMobile3d } from "../lib/mobile-3d";
 import { webglAvailable } from "../lib/webgl";
 
 const Scene = memo(lazy(() => import("./building-scene")));
@@ -85,7 +73,7 @@ export function ServiceNavigation({
   return (
     <nav className="tour-rail" aria-label="Explore building systems">
       <div className="tour-rail__header">
-        <p className="tour-rail__title">Services</p>
+        <p className="tour-rail__title">Systems</p>
         <span className="tour-rail__counter" aria-live="polite">
           {step === 0 ? "Overview" : `${step} / 6`}
         </span>
@@ -170,24 +158,39 @@ function SystemInformationPanel({
             <span>{chapter.number}</span>
             <span>{chapter.label}</span>
           </div>
-          <h3>{chapter.heading}</h3>
-          <p className="tour-info__description">{chapter.description}</p>
-          <p className="tour-info__capability-label">Service capabilities</p>
-          <ul className="tour-info__capabilities">
-            {chapter.capabilities.slice(0, 3).map((capability) => (
-              <li key={capability}>
-                <Check size={15} aria-hidden="true" />
-                <span>{capability}</span>
-              </li>
-            ))}
-          </ul>
-          <Link
-            to="/services/$slug"
-            params={{ slug: chapter.serviceSlug }}
-            className="tour-info__details-link"
-          >
-            View service details <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
+          {chapter.id === "electrical" ? (
+            <>
+              <h3>Electrical systems in the building</h3>
+              <p>
+                This illustration shows how the building works. For electrical faults, contact a
+                qualified electrical provider.
+              </p>
+              <Link to="/faq" className="tour-info__details-link">
+                Read the FAQ
+              </Link>
+            </>
+          ) : (
+            <>
+              <h3>{chapter.heading}</h3>
+              <p className="tour-info__description">{chapter.description}</p>
+              <p className="tour-info__capability-label">Service capabilities</p>
+              <ul className="tour-info__capabilities">
+                {chapter.capabilities.slice(0, 3).map((capability) => (
+                  <li key={capability}>
+                    <Check size={15} aria-hidden="true" />
+                    <span>{capability}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/services/$slug"
+                params={{ slug: chapter.serviceSlug }}
+                className="tour-info__details-link"
+              >
+                View service details <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -198,11 +201,13 @@ function SystemInformationPanel({
           <h3>Every building works as one.</h3>
           <p className="tour-info__description">
             Explore the systems that support comfort, safety and everyday performance in a space.
-            Select a service to see its place in the building.
+            Select a system to see its place in the building.
           </p>
-          <p className="tour-info__capability-label">Six connected services</p>
-          <ul className="tour-info__capabilities">
-            {explorerChapters.slice(0, 3).map((item) => (
+          <p className="tour-info__capability-label tour-overview-count">
+            {explorerChapters.length} connected systems
+          </p>
+          <ul className="tour-info__capabilities tour-overview-list">
+            {explorerChapters.map((item) => (
               <li key={item.id}>
                 <Check size={15} aria-hidden="true" />
                 <span>{item.label}</span>
@@ -280,7 +285,7 @@ export function ModelControls({
       <button
         type="button"
         className="tour-controls__button"
-        aria-pressed={!shell}
+        aria-pressed={shell}
         onClick={onShellChange}
         title={shell ? "Hide building glazing" : "Show building glazing"}
       >
@@ -321,303 +326,50 @@ export function ModelControls({
   );
 }
 
-function BuildingFallback({
-  onExplore,
-  contextLost,
-  onTryAgain,
-  fading,
-}: {
-  onExplore?: () => void;
-  contextLost?: boolean;
-  onTryAgain?: () => void;
-  fading?: boolean;
-}) {
-  return (
-    <div
-      className={`tour-model__fallback ${onExplore ? "tour-model__fallback--offer" : ""} ${
-        fading ? "tour-model__fallback--fading" : ""
-      }`}
-      data-testid="building-static-fallback"
-    >
-      <img
-        src={buildingCutaway}
-        alt="Illustrative cutaway of a modern building with visible HVAC, plumbing and electrical systems"
-        loading="lazy"
-        width="1472"
-        height="960"
-      />
-      <span>Illustrative cutaway · Static view</span>
-      {onExplore && (
-        <button
-          type="button"
-          className="tour-model__explore"
-          aria-label="Explore the building in 3D"
-          onClick={onExplore}
-        >
-          <Box size={19} aria-hidden="true" />
-          Explore in 3D
-        </button>
-      )}
-      {contextLost && (
-        <div className="tour-model__context-loss" role="status">
-          <span>3D paused to save memory</span>
-          <button type="button" onClick={onTryAgain}>
-            Try again
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TapExplorer({
-  selectedChapterId,
-  onSelect,
-  controls,
-  footer,
-  mobile3dGate,
-  mobile3dActive,
-  contextLost,
-  onExplore,
-  onClose,
-  onContextLost,
-  sceneProps,
-}: {
-  selectedChapterId: string | null;
-  onSelect: (chapter: ExplorerChapter) => void;
-  controls: ReactNode;
-  footer: ReactNode;
-  mobile3dGate: boolean;
-  mobile3dActive: boolean;
-  contextLost: boolean;
-  onExplore: () => void;
-  onClose: () => void;
-  onContextLost: () => void;
-  sceneProps: ComponentProps<typeof Scene>;
-}) {
-  const [paused, setPaused] = useState(false);
-  const [mobileState, setMobileState] = useState<"image" | "loading" | "live">("image");
-  const [imageMounted, setImageMounted] = useState(true);
-  const [imageFading, setImageFading] = useState(false);
-  const touchStart = useRef<number | null>(null);
-  const fadeTimer = useRef<number | null>(null);
-  const selectedIndex = explorerChapters.findIndex((chapter) => chapter.id === selectedChapterId);
-  const activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
-  const selectedChapter = selectedIndex >= 0 ? (explorerChapters[selectedIndex] ?? null) : null;
-
-  useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => {
-      const next = (activeIndex + 1) % explorerChapters.length;
-      onSelect(explorerChapters[next]!);
-    }, 6000);
-    return () => window.clearInterval(interval);
-  }, [activeIndex, onSelect, paused]);
-
-  useEffect(() => {
-    if (mobile3dActive) {
-      setMobileState("loading");
-      setImageMounted(true);
-      setImageFading(false);
-    } else {
-      setMobileState("image");
-      setImageMounted(true);
-      setImageFading(false);
-    }
-  }, [mobile3dActive]);
-
-  useEffect(
-    () => () => {
-      if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
-    },
-    [],
-  );
-
-  const changeBy = (offset: number) => {
-    setPaused(true);
-    const next = (activeIndex + offset + explorerChapters.length) % explorerChapters.length;
-    onSelect(explorerChapters[next]!);
-  };
-
-  const start3d = useCallback(() => {
-    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
-    setMobileState("loading");
-    setImageMounted(true);
-    setImageFading(false);
-    onExplore();
-  }, [onExplore]);
-
-  const close3d = useCallback(() => {
-    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
-    setMobileState("image");
-    setImageMounted(true);
-    setImageFading(false);
-    onClose();
-  }, [onClose]);
-
-  const handleContextLost = useCallback(() => {
-    if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current);
-    setMobileState("image");
-    setImageMounted(true);
-    setImageFading(false);
-    onContextLost();
-  }, [onContextLost]);
-
-  const handleReady = useCallback(() => {
-    setMobileState("live");
-    setImageFading(true);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    fadeTimer.current = window.setTimeout(() => setImageMounted(false), reducedMotion ? 0 : 400);
-  }, []);
-
-  const sceneWithReady = useMemo(
-    () => ({
-      ...sceneProps,
-      onReady: handleReady,
-      onContextLost: handleContextLost,
-      onSceneError: handleContextLost,
-    }),
-    [handleContextLost, handleReady, sceneProps],
-  );
-
-  return (
-    <div className="explorer-tap-layout">
-      <div
-        className={`tour-model ${mobile3dActive ? "tour-model--mobile3d" : ""}`}
-        onTouchStart={
-          mobile3dActive
-            ? undefined
-            : (event) => {
-                setPaused(true);
-                touchStart.current = event.touches[0]?.clientX ?? null;
-              }
-        }
-        onTouchEnd={
-          mobile3dActive
-            ? undefined
-            : (event) => {
-                if (touchStart.current === null) return;
-                const end = event.changedTouches[0]?.clientX ?? touchStart.current;
-                const distance = end - touchStart.current;
-                touchStart.current = null;
-                if (Math.abs(distance) > 50) changeBy(distance < 0 ? 1 : -1);
-              }
-        }
-      >
-        {imageMounted && (
-          <BuildingFallback
-            onExplore={mobileState === "image" && mobile3dGate ? start3d : undefined}
-            contextLost={mobileState === "image" && contextLost}
-            onTryAgain={start3d}
-            fading={imageFading}
-          />
-        )}
-        {mobileState !== "image" && (
-          <div
-            className={`tour-model__canvas tour-model__canvas--${mobileState}`}
-            data-testid="building-canvas-wrapper"
-            data-mobile-state={mobileState}
-          >
-            <SceneBoundary
-              fallback={<BuildingFallback contextLost onTryAgain={start3d} />}
-              onFailure={handleContextLost}
-            >
-              <Suspense fallback={null}>
-                <Scene {...sceneWithReady} />
-              </Suspense>
-            </SceneBoundary>
-          </div>
-        )}
-        {mobileState === "loading" && (
-          <div className="tour-model__loading tour-model__loading--mobile">
-            <span className="tour-model__loading-shimmer" />
-            <span>Loading 3D...</span>
-          </div>
-        )}
-        {mobileState !== "image" && (
-          <>
-            <button
-              type="button"
-              className="tour-model__close"
-              aria-label="Close 3D"
-              onClick={close3d}
-            >
-              <X size={20} aria-hidden="true" />
-              <span>Close 3D</span>
-            </button>
-          </>
-        )}
-        {mobileState === "live" && (
-          <span className="tour-model__live-badge">Interactive 3D · Illustrative</span>
-        )}
-      </div>
-      <TapServiceNavigation
-        selected={selectedChapterId}
-        onSelect={(chapter) => {
-          setPaused(true);
-          onSelect(chapter);
-        }}
-      />
-      <SystemInformationPanel
-        chapter={selectedChapter}
-        step={selectedIndex >= 0 ? selectedIndex + 1 : 0}
-      />
-      {controls}
-      {footer}
-    </div>
-  );
-}
-
 export function BuildingExplorer() {
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
-  const [canUse3d, setCanUse3d] = useState(false);
+  const manualSelection = useRef(false);
+  const [sceneState, setSceneState] = useState<"checking" | "loading" | "ready" | "error">(
+    "checking",
+  );
   const [exploded, setExploded] = useState(false);
   const [isolate, setIsolate] = useState(false);
   const [shell, setShell] = useState(true);
   const [floor, setFloor] = useState<FloorSelection>("all");
   const [zoom, setZoom] = useState(0);
   const [reset, setReset] = useState(0);
-  const [mobile3dGate, setMobile3dGate] = useState(false);
-  const [mobile3dActive, setMobile3dActive] = useState(false);
-  const [mobileContextLost, setMobileContextLost] = useState(false);
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
   const tourMode = useMediaQuery("(min-width: 701px)");
-  const { step } = useScrollSteps(scrollWrapperRef, 7, tourMode);
+  const { step: scrollStep } = useScrollSteps(
+    scrollWrapperRef,
+    explorerChapters.length + 1,
+    tourMode,
+  );
+  const step = explorerChapters.findIndex((chapter) => chapter.id === selectedChapterId) + 1;
 
   useEffect(() => {
-    setCanUse3d(tourMode && webglAvailable());
+    if (sceneState === "checking") setSceneState(webglAvailable() ? "loading" : "error");
+  }, [sceneState]);
+
+  useEffect(() => {
+    setSceneState((current) => (current === "ready" ? "loading" : current));
   }, [tourMode]);
 
+  // Both layouts start in 3D. Only the small-screen tour advances on a timer.
   useEffect(() => {
-    if (tourMode) return;
-    const connection = (
-      navigator as Navigator & {
-        connection?: {
-          saveData?: boolean;
-          effectiveType?: string;
-        };
-        deviceMemory?: number;
-      }
-    ).connection;
-    const gate = shouldOfferMobile3d({
-      webgl: webglAvailable(),
-      saveData: connection?.saveData ?? false,
-      effectiveType: connection?.effectiveType,
-      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-      hardwareConcurrency: navigator.hardwareConcurrency,
-      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    });
-    setMobile3dGate(gate);
-    if (!gate) {
-      setMobile3dActive(false);
+    if (
+      tourMode ||
+      sceneState !== "ready" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return;
-    }
-    try {
-      setMobile3dActive(sessionStorage.getItem("econex-explorer-3d") === "on");
-    } catch {
-      setMobile3dActive(false);
-    }
-  }, [tourMode]);
+    const interval = window.setInterval(() => {
+      if (manualSelection.current || document.hidden) return;
+      const next = Math.max(1, step) % explorerChapters.length;
+      setSelectedChapterId(explorerChapters[next]!.id);
+    }, 6000);
+    return () => window.clearInterval(interval);
+  }, [tourMode, sceneState, step]);
 
   useEffect(() => {
     const wrapper = scrollWrapperRef.current;
@@ -637,45 +389,27 @@ export function BuildingExplorer() {
   const selectedChapter =
     explorerChapters.find((chapter) => chapter.id === selectedChapterId) ?? null;
   const selectedModelSystem = selectedChapter?.modelSystem ?? "";
-  const handleSceneError = useCallback((error: unknown) => {
-    console.error("The building model failed to compile.", error);
-    setCanUse3d(false);
+  const handleSceneError = useCallback(() => setSceneState("error"), []);
+  const markReady = useCallback(() => setSceneState("ready"), []);
+  const pauseTour = useCallback(() => {
+    manualSelection.current = true;
   }, []);
-  const handleMobileContextLost = useCallback(() => {
-    setMobile3dActive(false);
-    setMobileContextLost(true);
-    try {
-      sessionStorage.setItem("econex-explorer-3d", "off");
-    } catch {
-      // The static fallback remains available when storage is blocked.
-    }
-  }, []);
-  const exploreIn3d = useCallback(() => {
-    setMobileContextLost(false);
-    setMobile3dActive(true);
-    try {
-      sessionStorage.setItem("econex-explorer-3d", "on");
-    } catch {
-      // 3D still works for the current visit when storage is blocked.
-    }
-  }, []);
-  const close3d = useCallback(() => {
-    setMobile3dActive(false);
-    setMobileContextLost(false);
-    try {
-      sessionStorage.setItem("econex-explorer-3d", "off");
-    } catch {
-      // Closing still restores the static view when storage is blocked.
-    }
+  const changeZoom = useCallback((delta: number) => {
+    manualSelection.current = true;
+    setZoom((current) => Math.max(0, Math.min(2, current + delta)));
   }, []);
 
   const selectChapter = useCallback((chapter: ExplorerChapter) => {
+    manualSelection.current = true;
     setSelectedChapterId(chapter.id);
   }, []);
-  const selectModelSystem = useCallback((system: SystemId) => {
-    const chapter = explorerChapters.find((item) => item.modelSystem === system);
-    if (chapter) setSelectedChapterId(chapter.id);
-  }, []);
+  const selectModelSystem = useCallback(
+    (system: SystemId) => {
+      const chapter = explorerChapters.find((item) => item.modelSystem === system);
+      if (chapter) selectChapter(chapter);
+    },
+    [selectChapter],
+  );
   const restoreOverview = useCallback(() => {
     setSelectedChapterId(null);
     setFloor("all");
@@ -710,19 +444,22 @@ export function BuildingExplorer() {
   }, []);
 
   useEffect(() => {
-    if (step === 0) {
+    // A manual choice takes precedence until the visitor resets the tour.
+    if (!tourMode || manualSelection.current) return;
+    if (scrollStep === 0) {
       restoreOverview();
       return;
     }
 
-    const chapter = explorerChapters[step - 1];
+    const chapter = explorerChapters[scrollStep - 1];
     if (chapter) {
       setSelectedChapterId(chapter.id);
       setZoom(1);
     }
-  }, [restoreOverview, step]);
+  }, [restoreOverview, scrollStep, tourMode]);
 
   const resetExplorer = useCallback(() => {
+    manualSelection.current = false;
     restoreOverview();
     scrollToStep(0);
   }, [restoreOverview, scrollToStep]);
@@ -739,7 +476,7 @@ export function BuildingExplorer() {
     }
   }, []);
 
-  const sceneProps = useMemo(
+  const sceneProps = useMemo<ComponentProps<typeof Scene>>(
     () => ({
       selected: selectedModelSystem,
       onSelect: selectModelSystem,
@@ -750,13 +487,20 @@ export function BuildingExplorer() {
       zoom,
       view: selectedModelSystem ? ("focus" as const) : ("overview" as const),
       reset,
-      scrollDriven: true,
+      quality: tourMode ? "high" : "mobile",
+      scrollDriven: tourMode,
+      onZoomChange: changeZoom,
       onSceneError: handleSceneError,
+      onReady: markReady,
+      onContextLost: handleSceneError,
     }),
     [
       exploded,
       floor,
       handleSceneError,
+      markReady,
+      changeZoom,
+      tourMode,
       isolate,
       reset,
       selectedModelSystem,
@@ -766,59 +510,116 @@ export function BuildingExplorer() {
     ],
   );
 
-  const mobileSceneProps = useMemo(
-    () => ({
-      ...sceneProps,
-      quality: "mobile" as const,
-      scrollDriven: false,
-      onContextLost: handleMobileContextLost,
-      onSceneError: handleMobileContextLost,
-      onZoomChange: (delta: number) =>
-        setZoom((current) => Math.max(0, Math.min(2, current + delta))),
-    }),
-    [handleMobileContextLost, sceneProps],
+  const ready = sceneState === "ready";
+  const model = (
+    <div
+      className={tourMode ? "tour-model" : "tour-model tour-model--mobile3d"}
+      data-testid="building-viewer"
+      onPointerDownCapture={pauseTour}
+    >
+      {sceneState === "error" ? (
+        <div className="tour-model__loading" role="status">
+          <span>3D could not start. Check that WebGL is enabled in your browser.</span>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setSceneState("checking");
+            }}
+          >
+            Retry 3D
+          </button>
+        </div>
+      ) : (
+        <>
+          {sceneState !== "checking" && (
+            <ClientOnly>
+              <SceneBoundary fallback={null} onFailure={handleSceneError}>
+                <Suspense fallback={null}>
+                  <Scene {...sceneProps} />
+                </Suspense>
+              </SceneBoundary>
+            </ClientOnly>
+          )}
+          {!ready && (
+            <div className="tour-model__loading" role="status">
+              <span className="tour-model__loading-shimmer" />
+              Loading 3D...
+            </div>
+          )}
+          {ready &&
+            (tourMode ? (
+              <div className="tour-model__overlay">
+                <span>EBC / BUILDING SYSTEMS</span>
+                <span>
+                  <i />
+                  INTERACTIVE 3D
+                </span>
+                <span className="tour-model__step">{String(step || 1).padStart(2, "0")} / 06</span>
+                {step === 0 && <span className="tour-model__scroll-hint">Scroll to explore</span>}
+              </div>
+            ) : (
+              <span className="tour-model__live-badge">Interactive 3D</span>
+            ))}
+        </>
+      )}
+    </div>
+  );
+
+  const controls = ready && (
+    <ModelControls
+      floor={floor}
+      onFloorChange={(value) => {
+        pauseTour();
+        setFloor(value);
+      }}
+      exploded={exploded}
+      onExplodedChange={() => {
+        pauseTour();
+        setExploded((value) => !value);
+      }}
+      shell={shell}
+      onShellChange={() => {
+        pauseTour();
+        setShell((value) => !value);
+      }}
+      isolate={isolate}
+      onIsolateChange={() => {
+        pauseTour();
+        setIsolate((value) => !value);
+      }}
+      hasSelection={Boolean(selectedModelSystem)}
+      onReset={resetExplorer}
+    />
+  );
+  const details = (
+    <>
+      <SystemInformationPanel
+        key={selectedChapter?.id ?? "overview"}
+        chapter={selectedChapter}
+        step={step}
+      />
+      {controls}
+      <div className="tour-footer">
+        <button type="button" className="tour-footer__skip" onClick={skipTour}>
+          <ArrowUpRight size={15} aria-hidden="true" />
+          Skip the tour
+        </button>
+        <p className="tour-footer__disclaimer">
+          This interactive visualization is illustrative and is not a certified engineering design.
+        </p>
+      </div>
+    </>
   );
 
   if (!tourMode) {
     return (
       <div className="building-explorer" data-selected-system={selectedModelSystem}>
-        <TapExplorer
-          selectedChapterId={selectedChapterId}
-          onSelect={selectChapter}
-          controls={
-            <ModelControls
-              floor={floor}
-              onFloorChange={setFloor}
-              exploded={exploded}
-              onExplodedChange={() => setExploded((value) => !value)}
-              shell={shell}
-              onShellChange={() => setShell((value) => !value)}
-              isolate={isolate}
-              onIsolateChange={() => setIsolate((value) => !value)}
-              hasSelection={Boolean(selectedModelSystem)}
-              onReset={resetExplorer}
-            />
-          }
-          footer={
-            <div className="tour-footer">
-              <button type="button" className="tour-footer__skip" onClick={skipTour}>
-                <ArrowUpRight size={15} aria-hidden="true" />
-                Skip the tour
-              </button>
-              <p className="tour-footer__disclaimer">
-                This interactive visualization is illustrative and is not a certified engineering
-                design.
-              </p>
-            </div>
-          }
-          mobile3dGate={mobile3dGate}
-          mobile3dActive={mobile3dActive}
-          contextLost={mobileContextLost}
-          onExplore={exploreIn3d}
-          onClose={close3d}
-          onContextLost={handleMobileContextLost}
-          sceneProps={mobileSceneProps}
-        />
+        <div className="explorer-tap-layout">
+          {model}
+          <TapServiceNavigation selected={selectedChapterId} onSelect={selectChapter} />
+          {details}
+        </div>
       </div>
     );
   }
@@ -836,67 +637,11 @@ export function BuildingExplorer() {
                 scrollToStep(explorerChapters.indexOf(chapter) + 1);
               }}
             />
-            <div className="tour-model" data-testid="building-viewer">
-              {canUse3d ? (
-                <ClientOnly fallback={<BuildingFallback />}>
-                  <SceneBoundary
-                    fallback={<BuildingFallback />}
-                    onFailure={() => setCanUse3d(false)}
-                  >
-                    <Suspense
-                      fallback={
-                        <div className="tour-model__loading">Preparing architectural view…</div>
-                      }
-                    >
-                      <Scene {...sceneProps} />
-                    </Suspense>
-                  </SceneBoundary>
-                </ClientOnly>
-              ) : (
-                <BuildingFallback />
-              )}
-              <div className="tour-model__overlay">
-                <span>EBC / BUILDING SYSTEMS</span>
-                <span>
-                  <i />
-                  {canUse3d ? "INTERACTIVE 3D" : "ILLUSTRATIVE CUTAWAY"}
-                </span>
-                <span className="tour-model__step">
-                  {step === 0 ? "01" : String(step).padStart(2, "0")} / 06
-                </span>
-                {step === 0 && <span className="tour-model__scroll-hint">Scroll to explore</span>}
-              </div>
-            </div>
-            <SystemInformationPanel
-              key={selectedChapter?.id ?? "overview"}
-              chapter={selectedChapter}
-              step={step}
-            />
-            <ModelControls
-              floor={floor}
-              onFloorChange={setFloor}
-              exploded={exploded}
-              onExplodedChange={() => setExploded((value) => !value)}
-              shell={shell}
-              onShellChange={() => setShell((value) => !value)}
-              isolate={isolate}
-              onIsolateChange={() => setIsolate((value) => !value)}
-              hasSelection={Boolean(selectedModelSystem)}
-              onReset={resetExplorer}
-            />
-            <div className="tour-footer">
-              <button type="button" className="tour-footer__skip" onClick={skipTour}>
-                <ArrowUpRight size={15} aria-hidden="true" />
-                Skip the tour
-              </button>
-              <p className="tour-footer__disclaimer">
-                This interactive visualization is illustrative and is not a certified engineering
-                design.
-              </p>
-            </div>
+            {model}
+            {details}
           </div>
         </div>
-        {Array.from({ length: 7 }, (_, sentinelStep) => (
+        {Array.from({ length: explorerChapters.length + 1 }, (_, sentinelStep) => (
           <div
             key={sentinelStep}
             className="explorer-scroll-sentinel"

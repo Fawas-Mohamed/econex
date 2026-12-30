@@ -6,7 +6,8 @@ const name = z
   .string()
   .trim()
   .min(2, "Enter at least 2 characters.")
-  .max(100, "Use 100 characters or fewer.");
+  .max(100, "Use 100 characters or fewer.")
+  .regex(/\p{L}/u, "Enter a name with at least one letter.");
 const email = z
   .string()
   .trim()
@@ -38,7 +39,8 @@ const address = z
   .string()
   .trim()
   .min(5, "Enter the property address.")
-  .max(300, "Use 300 characters or fewer.");
+  .max(300, "Use 300 characters or fewer.")
+  .refine((value) => !/^[\p{N}\s]+$/u.test(value), "Include the street or location in your address.");
 const propertyClassification = z.enum(propertyClassifications, {
   error: "Select a property classification.",
 });
@@ -72,8 +74,8 @@ export const contactSchema = z
     name,
     phone,
     email,
-    categorySlug: z.string().max(100),
-    service: z.string().max(100),
+    categorySlug: z.string().max(100).default(""),
+    service: z.string().max(100).default(""),
     message,
     consent: z.literal(true, { error: "Please acknowledge that this request is not sent." }),
   })
@@ -125,6 +127,10 @@ const bookingCategoryStep = z
     }
   });
 
+const bookingConsent = z.literal(true, {
+  error: "Please acknowledge that the request is not sent.",
+});
+
 export const bookingSteps = [
   bookingCategoryStep,
   z.object({ property: propertyClassification }),
@@ -148,7 +154,7 @@ export const bookingSteps = [
   }),
   z.object({ name, phone, email }),
   z.object({
-    consent: z.literal(true, { error: "Please acknowledge that the request is not sent." }),
+    consent: bookingConsent,
   }),
 ];
 
@@ -167,7 +173,7 @@ export const bookingSchema = z
     name,
     phone,
     email,
-    consent: z.literal(true),
+    consent: bookingConsent,
   })
   .superRefine((data, ctx) => {
     if (!serviceMatchesCategory(data.categorySlug, data.service)) {

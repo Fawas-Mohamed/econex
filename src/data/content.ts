@@ -412,6 +412,10 @@ export const clientInformation = [
   { id: "memberships", title: "Memberships", items: [] as string[] },
   { id: "property-management", title: "Property management companies", items: [] as string[] },
 ] as const;
+export function getClientGroups() {
+  return clientInformation.filter((group) => group.items.length > 0);
+}
+
 export const projects = [
   {
     slug: "tropical-villa",

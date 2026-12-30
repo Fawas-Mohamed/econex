@@ -120,7 +120,7 @@ function Detail() {
                 </Link>
               )}
               {s.slug !== "emergency-hvac-repair" && (
-                <Link to="/request-quote" className="button outline">
+                <Link to="/request-quote" search={{ service: s.slug }} className="button outline">
                   Request a Quote
                 </Link>
               )}
@@ -218,7 +218,7 @@ function Detail() {
           <Link to="/book-service" search={{ service: s.slug }} className="button">
             Book this service
           </Link>
-          <Link to="/request-quote" className="button outline">
+          <Link to="/request-quote" search={{ service: s.slug }} className="button outline">
             Request a quote
           </Link>
         </div>
@@ -260,7 +260,7 @@ function FanCoilMaintenance() {
       </section>
       <section className="section">
         <div className="container">
-          <SectionHeading label="MAINTENANCE PROCESS" title="Eight checks, documented clearly" />
+          <SectionHeading label="ILLUSTRATIVE MAINTENANCE PROCESS" title="Eight checks, documented clearly" />
           <ol className="maintenance-steps">
             {fanCoilMaintenanceSteps.map(([title, description], index) => (
               <li key={title}>
@@ -295,11 +295,6 @@ function FanCoilMaintenance() {
               or follow-up needs should be explained after the visit.
             </p>
           </section>
-          <div className="draft-notice" style={{ marginTop: 24 }}>
-            EverBreeze Comfort’s original field checklist and approved maintenance scope were not
-            present in the supplied repository. This adapted reference process must be confirmed
-            against the company checklist before being treated as a field procedure.
-          </div>
           <div className="button-row">
             <Link to="/request-quote/fan-coil-maintenance" className="button">
               Request a maintenance quote <ArrowUpRight size={17} />

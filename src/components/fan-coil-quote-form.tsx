@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { clientConfig, propertyClassifications } from "../data/client-config";
 import { fanCoilQuoteDetailsSchema, fanCoilQuoteSchema } from "../lib/form-validation";
+import { services } from "../data/content";
 import { PrototypeConfirmation } from "./prototype-confirmation";
 
 type FanCoilQuoteData = {
@@ -44,6 +45,8 @@ const fieldLabels: Record<keyof Omit<FanCoilQuoteData, "consent">, string> = {
   suites: "Total number of suites",
   units: "Total number of in-suite HVAC units",
 };
+
+const fanCoil = services.find((service) => service.slug === "fan-coil-preventive-maintenance")!;
 
 export function FanCoilQuoteForm() {
   const [data, setData] = useState(emptyData);
@@ -110,7 +113,11 @@ export function FanCoilQuoteForm() {
       aria-labelledby="fan-coil-quote-heading"
       onSubmit={(event) => event.preventDefault()}
     >
-      <span className="eyebrow">FAN COIL PREVENTIVE MAINTENANCE</span>
+      <span className="eyebrow">
+        {fanCoil.category} / {fanCoil.title}
+      </span>
+      <input type="hidden" name="categorySlug" value={fanCoil.categorySlug} />
+      <input type="hidden" name="service" value={fanCoil.slug} />
       <h2 id="fan-coil-quote-heading" ref={headingRef} tabIndex={-1}>
         {review ? "Review the building details" : "Building and contact details"}
       </h2>
@@ -122,7 +129,9 @@ export function FanCoilQuoteForm() {
       {!review ? (
         <div className="fan-coil-quote-fields">
           <label className="field">
-            Property classification <span aria-hidden="true">*</span>
+            <span>
+              Property classification<span aria-hidden="true">&nbsp;*</span>
+            </span>
             <select
               value={data.property}
               onChange={(event) => update("property", event.target.value)}
@@ -138,7 +147,9 @@ export function FanCoilQuoteForm() {
             {error("property")}
           </label>
           <label className="field">
-            Building address <span aria-hidden="true">*</span>
+            <span>
+              Building address<span aria-hidden="true">&nbsp;*</span>
+            </span>
             <input
               autoComplete="street-address"
               maxLength={300}
@@ -152,7 +163,9 @@ export function FanCoilQuoteForm() {
           </label>
           <div className="form-grid">
             <label className="field">
-              Contact name <span aria-hidden="true">*</span>
+              <span>
+                Contact name<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 autoComplete="name"
                 maxLength={100}
@@ -165,7 +178,9 @@ export function FanCoilQuoteForm() {
               {error("contactName")}
             </label>
             <label className="field">
-              Contact email <span aria-hidden="true">*</span>
+              <span>
+                Contact email<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 type="email"
                 autoComplete="email"
@@ -181,7 +196,9 @@ export function FanCoilQuoteForm() {
           </div>
           <div className="form-grid">
             <label className="field">
-              Contact number <span aria-hidden="true">*</span>
+              <span>
+                Contact number<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 type="tel"
                 autoComplete="tel"
@@ -197,7 +214,9 @@ export function FanCoilQuoteForm() {
               {error("contactNumber")}
             </label>
             <label className="field">
-              Number of floors <span aria-hidden="true">*</span>
+              <span>
+                Number of floors<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 inputMode="numeric"
                 maxLength={3}
@@ -215,7 +234,9 @@ export function FanCoilQuoteForm() {
             </label>
           </div>
           <label className="field">
-            Type of in-suite HVAC equipment <span aria-hidden="true">*</span>
+            <span>
+              Type of in-suite HVAC equipment<span aria-hidden="true">&nbsp;*</span>
+            </span>
             <select
               value={data.equipment}
               onChange={(event) => update("equipment", event.target.value)}
@@ -237,7 +258,9 @@ export function FanCoilQuoteForm() {
           </label>
           {data.equipment === "other" && (
             <label className="field">
-              Please explain the equipment type <span aria-hidden="true">*</span>
+              <span>
+                Please explain the equipment type<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 maxLength={100}
                 value={data.otherEquipment}
@@ -251,7 +274,9 @@ export function FanCoilQuoteForm() {
           )}
           <div className="form-grid">
             <label className="field">
-              Total number of suites <span aria-hidden="true">*</span>
+              <span>
+                Total number of suites<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 inputMode="numeric"
                 value={data.suites}
@@ -263,7 +288,9 @@ export function FanCoilQuoteForm() {
               {error("suites")}
             </label>
             <label className="field">
-              Total number of in-suite HVAC units <span aria-hidden="true">*</span>
+              <span>
+                Total number of in-suite HVAC units<span aria-hidden="true">&nbsp;*</span>
+              </span>
               <input
                 inputMode="numeric"
                 value={data.units}

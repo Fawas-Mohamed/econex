@@ -192,7 +192,7 @@ export function Navbar() {
                               <small>{category.short}</small>
                             </span>
                           </Link>
-                          {categoryServices.slice(0, 4).map((service) => (
+                          {categoryServices.map((service) => (
                             <Link
                               className="mega-service-link"
                               to="/services/$slug"
@@ -705,7 +705,7 @@ export function PageHero({
         {actions && <div className="page-hero-actions">{actions}</div>}
         {stats && <div className="page-hero-stats">{stats}</div>}
         {heroBadge && <div className="page-hero-badge">{heroBadge}</div>}
-        <div className="page-hero-breadcrumb" aria-label="Breadcrumb">
+        <nav className="page-hero-breadcrumb" aria-label="Breadcrumb">
           {breadcrumbs.map((crumb, index) => (
             <span className="page-hero-breadcrumb-item" key={`${crumb.label}-${index}`}>
               {index > 0 && (
@@ -722,7 +722,7 @@ export function PageHero({
               )}
             </span>
           ))}
-        </div>
+        </nav>
       </div>
       {scrollCue && (
         <button

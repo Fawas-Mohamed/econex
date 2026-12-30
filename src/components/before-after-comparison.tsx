@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ArrowLeftRight, ArrowUpRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import beforeImage from "../assets/unit-before.png";
@@ -7,7 +7,6 @@ import afterImage from "../assets/unit-after.png";
 const maintenanceServices = [
   "HVAC maintenance",
   "Plumbing inspections",
-  "Electrical maintenance",
   "Ventilation checks",
   "General building care",
 ];
@@ -147,8 +146,12 @@ export function BeforeAfterComparison() {
                 draggable={false}
               />
             </div>
-            <span className="before-after-label before-after-label--before">Before</span>
-            <span className="before-after-label before-after-label--after">After</span>
+            {position >= 25 && (
+              <span className="before-after-label before-after-label--before">Before</span>
+            )}
+            {position <= 75 && (
+              <span className="before-after-label before-after-label--after">After</span>
+            )}
             <div
               className="before-after-divider"
               style={{ left: `${position}%` }}
@@ -165,7 +168,7 @@ export function BeforeAfterComparison() {
               aria-valuenow={roundedPosition}
               aria-valuetext={`Before ${roundedPosition}%, after ${100 - roundedPosition}%`}
               onKeyDown={handleKeyDown}
-              style={{ left: `${position}%` }}
+              style={{ "--split": position + "%" } as CSSProperties}
             >
               <ArrowLeftRight size={22} strokeWidth={1.75} />
             </button>

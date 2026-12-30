@@ -131,7 +131,7 @@ export function RevealGroup({
   children: ReactNode;
   className?: string;
 }) {
-  const childArray = Children.toArray(children).slice(0, 8);
+  const childArray = Children.toArray(children);
   const groupStyle = {
     "--reveal-stagger": `${stagger}ms`,
   } as CSSProperties;
@@ -145,7 +145,7 @@ export function RevealGroup({
           style: {
             ...childProps.style,
             "--reveal-index": index,
-            "--reveal-delay": `${index * stagger}ms`,
+            "--reveal-delay": `${Math.min(index, 7) * stagger}ms`,
           } as CSSProperties,
         });
       })}

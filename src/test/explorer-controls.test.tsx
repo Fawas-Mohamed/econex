@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, within, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -7,8 +7,9 @@ import {
   ServiceNavigation,
 } from "../components/building-explorer";
 
+const scroll = vi.hoisted(() => ({ step: 0 }));
+vi.mock("../hooks/use-scroll-steps", () => ({ useScrollSteps: () => scroll }));
 const mockUseMediaQuery = vi.hoisted(() => vi.fn(() => false));
-const mockShouldOfferMobile3d = vi.hoisted(() => vi.fn(() => false));
 const mockWebglAvailable = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -24,13 +25,27 @@ vi.mock("../lib/webgl", () => ({
   webglAvailable: mockWebglAvailable,
 }));
 
-vi.mock("../lib/mobile-3d", () => ({
-  shouldOfferMobile3d: mockShouldOfferMobile3d,
-}));
-
 vi.mock("../components/building-scene", () => ({
-  default: ({ quality, onReady }: { quality?: string; onReady?: () => void }) => (
-    <div data-testid="mock-building-scene" data-quality={quality}>
+  default: ({
+    quality,
+    onReady,
+    selected,
+    floor,
+    exploded,
+    shell,
+    isolate,
+    onContextLost,
+  }: React.ComponentProps<typeof import("../components/building-scene").default>) => (
+    <div
+      data-testid="mock-building-scene"
+      data-quality={quality}
+      data-system={selected}
+      data-floor={floor}
+      data-separated={exploded}
+      data-shell={shell}
+      data-isolated={isolate}
+    >
+      <button onClick={onContextLost}>Lose context</button>
       <button type="button" onClick={onReady}>
         Mark scene ready
       </button>
@@ -39,9 +54,9 @@ vi.mock("../components/building-scene", () => ({
 }));
 
 beforeEach(() => {
+  scroll.step = 0;
   sessionStorage.clear();
   mockUseMediaQuery.mockReset().mockReturnValue(false);
-  mockShouldOfferMobile3d.mockReset().mockReturnValue(false);
   mockWebglAvailable.mockReset().mockReturnValue(false);
 });
 
@@ -104,78 +119,143 @@ describe("ModelControls", () => {
       expect(row.querySelector(".tour-rail__label")).toHaveTextContent("HVAC");
     });
   });
+});
 
-  describe("BuildingExplorer tap mode", () => {
-    it("renders below 700px without sentinels", () => {
+describe("3D-only home explorer", () => {
+  it.each([true, false])(
+    "starts in 3D even with a previous opt-out (desktop=%s)",
+    async (desktop) => {
+      sessionStorage.setItem("econex-explorer-3d", "off");
+      mockWebglAvailable.mockReturnValue(true);
+      mockUseMediaQuery.mockReturnValue(desktop);
       render(<BuildingExplorer />);
-      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
+      const viewer = screen.getByTestId("building-viewer");
+      const scene = await screen.findByTestId("mock-building-scene");
+      expect(scene).toHaveAttribute("data-quality", desktop ? "high" : "mobile");
+      expect(viewer.querySelector("img")).toBeNull();
+      expect(screen.queryByText(/static view|close 3d|explore in 3d/i)).toBeNull();
+      expect(screen.queryByRole("combobox")).toBeNull();
+      fireEvent.click(screen.getByText("Mark scene ready"));
+      expect(screen.getByRole("combobox")).toBeVisible();
+      expect(screen.queryAllByTestId("explorer-sentinel")).toHaveLength(desktop ? 7 : 0);
+      const layout = viewer.parentElement;
+      expect(layout).toHaveClass(desktop ? "explorer-workspace" : "explorer-tap-layout");
+      expect(screen.getByRole("complementary").parentElement).toBe(layout);
+      expect(screen.getByRole("combobox").closest(".tour-controls")?.parentElement).toBe(layout);
+      expect(screen.getByRole("navigation").parentElement).toBe(layout);
       expect(
-        screen.queryByRole("button", { name: "Explore the building in 3D" }),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByTestId("explorer-sentinel")).not.toBeInTheDocument();
-    });
+        screen.getByRole("button", { name: "Skip the tour" }).parentElement?.parentElement,
+      ).toBe(layout);
+    },
+  );
 
-    it("offers 3D when mobile gating passes", async () => {
-      mockShouldOfferMobile3d.mockReturnValue(true);
+  it("retries an unavailable WebGL context without an image mode", async () => {
+    render(<BuildingExplorer />);
+    expect(screen.getByText(/WebGL/)).toBeVisible();
+    expect(screen.queryByRole("img")).toBeNull();
+    mockWebglAvailable.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: "Retry 3D" }));
+    expect(await screen.findByTestId("mock-building-scene")).toBeVisible();
+  });
+});
+
+describe("Explorer model availability and manual selection", () => {
+  it.each([true, false])(
+    "lists six unique systems when WebGL is unavailable (desktop=%s)",
+    (desktop) => {
+      mockUseMediaQuery.mockReturnValue(desktop);
       render(<BuildingExplorer />);
+      expect(screen.getByText("6 connected systems")).toBeVisible();
+      const labels = within(screen.getByRole("complementary"))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent);
+      expect(labels).toEqual([
+        "HVAC",
+        "Plumbing",
+        "Electrical",
+        "Ventilation",
+        "Maintenance",
+        "Refrigeration",
+      ]);
+      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: /Separate floors|Glazing|Isolate system/ }),
+      ).toBeNull();
+      expect(screen.getByText(/WebGL/)).toBeVisible();
+    },
+  );
 
-      await waitFor(() =>
-        expect(
-          screen.getByRole("button", { name: "Explore the building in 3D" }),
-        ).toBeInTheDocument(),
+  it("describes electrical systems without advertising a repair service", () => {
+    render(<BuildingExplorer />);
+    fireEvent.click(screen.getByRole("button", { name: /Electrical/ }));
+    const info = within(screen.getByRole("complementary"));
+    expect(info.getByText(/qualified electrical provider/)).toBeVisible();
+    expect(info.getByRole("link")).toHaveAttribute("href", "/faq");
+    expect(info.queryByText("Service capabilities")).toBeNull();
+  });
+
+  it.each([true, false])(
+    "keeps model controls and system state independent (desktop=%s)",
+    async (desktop) => {
+      mockUseMediaQuery.mockReturnValue(desktop);
+      mockWebglAvailable.mockReturnValue(true);
+      const old = HTMLElement.prototype.scrollIntoView;
+      HTMLElement.prototype.scrollIntoView = vi.fn();
+      try {
+        const { rerender } = render(<BuildingExplorer />);
+        const scene = await screen.findByTestId("mock-building-scene");
+        expect(screen.queryByRole("combobox")).toBeNull();
+        fireEvent.click(screen.getByText("Mark scene ready"));
+        const press = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+        press(/HVAC/);
+        press(/Glazing/);
+        press(/Separate floors/);
+        press(/Isolate system/);
+        expect(scene).toHaveAttribute("data-shell", "false");
+        expect(scene).toHaveAttribute("data-separated", "true");
+        expect(scene).toHaveAttribute("data-isolated", "true");
+        for (const [label, id, value] of [
+          [/HVAC/, "hvac-air-conditioning", "ground"],
+          [/Plumbing/, "plumbing", "roof"],
+        ] as const) {
+          press(label);
+          fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+          scroll.step++;
+          rerender(<BuildingExplorer />);
+          expect(scene).toHaveAttribute("data-system", id);
+          expect(scene).toHaveAttribute("data-floor", value);
+        }
+        fireEvent.click(screen.getByText("Lose context"));
+        expect(screen.queryByRole("combobox")).toBeNull();
+        expect(screen.queryByRole("img")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Retry 3D" }));
+        expect(await screen.findByTestId("mock-building-scene")).toHaveAttribute(
+          "data-system",
+          "plumbing",
+        );
+      } finally {
+        HTMLElement.prototype.scrollIntoView = old;
+      }
+    },
+  );
+
+  it("stops mobile rotation after manual selection", async () => {
+    mockWebglAvailable.mockReturnValue(true);
+    render(<BuildingExplorer />);
+    const ready = await screen.findByText("Mark scene ready");
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(ready);
+      act(() => vi.advanceTimersByTime(6100));
+      expect(screen.getByRole("button", { name: /Plumbing/ })).toHaveAttribute(
+        "aria-pressed",
+        "true",
       );
-    });
-
-    it("mounts and closes the mocked mobile scene", async () => {
-      mockShouldOfferMobile3d.mockReturnValue(true);
-      render(<BuildingExplorer />);
-
-      const explore = await screen.findByRole("button", {
-        name: "Explore the building in 3D",
-      });
-      fireEvent.click(explore);
-
-      expect(await screen.findByTestId("mock-building-scene")).toHaveAttribute(
-        "data-quality",
-        "mobile",
-      );
-      expect(screen.getByTestId("building-canvas-wrapper")).toHaveClass(
-        "tour-model__canvas--loading",
-      );
-      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: "Mark scene ready" }));
-      await waitFor(
-        () => expect(screen.queryByTestId("building-static-fallback")).not.toBeInTheDocument(),
-        { timeout: 1000 },
-      );
-      expect(screen.getByTestId("building-canvas-wrapper")).toHaveClass("tour-model__canvas--live");
-
-      fireEvent.click(screen.getByRole("button", { name: "Close 3D" }));
-      expect(screen.getByTestId("building-static-fallback")).toBeInTheDocument();
-      expect(screen.queryByTestId("mock-building-scene")).not.toBeInTheDocument();
-    });
-
-    describe("BuildingExplorer stage", () => {
-      it("renders model, rail, info, controls and footer as direct grid children", () => {
-        mockUseMediaQuery.mockReturnValue(true);
-        render(<BuildingExplorer />);
-
-        const model = screen.getByTestId("building-viewer");
-        const rail = screen.getByRole("navigation", { name: "Explore building systems" });
-        const info = screen.getByRole("complementary");
-        const controls = screen.getByRole("button", { name: "Explore building" }).parentElement;
-        const footer = screen.getByRole("button", { name: "Skip the tour" }).parentElement;
-
-        expect(model.parentElement).toHaveClass("explorer-workspace");
-        expect(rail.parentElement).toHaveClass("explorer-workspace");
-        expect(info.parentElement).toHaveClass("explorer-workspace");
-        expect(controls).toHaveClass("tour-controls");
-        expect(controls?.parentElement).toHaveClass("explorer-workspace");
-        expect(footer).toHaveClass("tour-footer");
-        expect(footer?.parentElement).toHaveClass("explorer-workspace");
-        mockUseMediaQuery.mockReturnValue(false);
-      });
-    });
+      fireEvent.click(screen.getByRole("button", { name: /HVAC/ }));
+      act(() => vi.advanceTimersByTime(13000));
+      expect(screen.getByRole("button", { name: /HVAC/ })).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

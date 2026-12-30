@@ -1,8 +1,8 @@
 export type Mobile3dGateInput = {
   webgl: boolean;
   saveData: boolean;
-  effectiveType?: string;
-  deviceMemory?: number;
+  effectiveType?: string | undefined;
+  deviceMemory?: number | undefined;
   hardwareConcurrency?: number;
   reducedMotion: boolean;
 };

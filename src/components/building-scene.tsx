@@ -761,8 +761,8 @@ function CameraRig({
   exploded,
   floor,
   zoom,
-  scrollDriven,
-  autoRotate,
+  scrollDriven = false,
+  autoRotate = false,
   quality,
   onInteraction,
   onSettled,
@@ -885,7 +885,7 @@ function CameraRig({
         settle.current();
         if (quality === "mobile") onInteraction();
       }}
-      touches={quality === "mobile" ? { ONE: TOUCH.ROTATE } : undefined}
+      {...(quality === "mobile" ? { touches: { ONE: TOUCH.ROTATE } } : {})}
     />
   );
 }
@@ -972,7 +972,7 @@ export default function BuildingScene({
   zoom,
   view,
   reset,
-  scrollDriven,
+  scrollDriven = false,
   autoRotate = false,
   quality = "high",
   onSceneError,
@@ -1079,7 +1079,6 @@ export default function BuildingScene({
           style={{ width: "100%", height: "100%" }}
           frameloop={quality === "mobile" && !canvasActive ? "never" : "demand"}
           dpr={quality === "mobile" ? [1, 1.5] : [1, 1.25]}
-          shadows={quality === "mobile" ? false : undefined}
           gl={{
             antialias: quality !== "mobile",
             alpha: quality !== "mobile",
@@ -1087,8 +1086,7 @@ export default function BuildingScene({
           }}
           camera={{ position: OVERVIEW_CAMERA, fov: 38, near: 0.1, far: 60 }}
           onCreated={({ gl }) => {
-            if (quality !== "mobile") return;
-            gl.setClearColor("#041713", 1);
+            if (quality === "mobile") gl.setClearColor("#041713", 1);
             const first = window.requestAnimationFrame(() => {
               const second = window.requestAnimationFrame(() => onReady?.());
               readyFrames.current.push(second);
@@ -1110,7 +1108,7 @@ export default function BuildingScene({
               selected={selected}
             />
             <CanvasCleanup quality={quality} />
-            <ContextLossHandler onContextLost={onContextLost} />
+            {onContextLost && <ContextLossHandler onContextLost={onContextLost} />}
             <CameraRig
               selected={selected}
               view={view}

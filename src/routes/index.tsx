@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus, ArrowRight } from "lucide-react";
-import { images, pageHead, faqs } from "../data/content";
+import { images, pageHead, faqs, getClientGroups } from "../data/content";
 import { Eyebrow, SectionHeading, FinalCTA, FAQList, Process, TrustBar } from "../components/site";
 import { BuildingExplorer } from "../components/building-explorer";
 import { BeforeAfterComparison } from "../components/before-after-comparison";
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 function Home() {
+  const groups = getClientGroups();
   return (
     <>
       <HeroStory />
@@ -139,44 +140,37 @@ function Home() {
                 </div>
               </div>
             </Link>
-            <Link to="/about" hash="clients" className="home-destination-card">
-              <div className="home-destination-card-inner">
-                <div className="home-destination-card-face home-destination-card-front">
-                  <img
-                    src={images.maintenance}
-                    alt="Commercial building systems"
-                    loading="lazy"
-                    width="800"
-                    height="560"
-                  />
-                  <div className="home-destination-card-copy">
-                    <span>04 / OUR CLIENTS</span>
-                    <h3>Client information</h3>
-                    <p>
-                      Approved client, certification and membership details will be added when
-                      supplied.
-                    </p>
+            {groups.length > 0 && (
+              <Link to="/about" hash="clients" className="home-destination-card">
+                <div className="home-destination-card-inner">
+                  <div className="home-destination-card-face home-destination-card-front">
+                    <img
+                      src={images.maintenance}
+                      alt="Commercial building systems"
+                      loading="lazy"
+                      width="800"
+                      height="560"
+                    />
+                    <div className="home-destination-card-copy">
+                      <span>04 / CREDENTIALS</span>
+                      <h3>Relationships and credentials</h3>
+                      <p>{groups.map((group) => group.title).join(", ")}</p>
+                      <b>
+                        View details <ArrowUpRight size={18} />
+                      </b>
+                    </div>
+                  </div>
+                  <div className="home-destination-card-face home-destination-card-back">
+                    <span>04 / CREDENTIALS</span>
+                    <h3>Relationships and credentials</h3>
+                    <p>{groups.map((group) => group.title).join(", ")}</p>
                     <b>
-                      Our Clients <ArrowUpRight size={18} />
+                      View details <ArrowUpRight size={18} />
                     </b>
                   </div>
                 </div>
-                <div className="home-destination-card-face home-destination-card-back">
-                  <span>04 / OUR CLIENTS</span>
-                  <h3>Client information</h3>
-                  <p>
-                    Approved client, certification and membership details will be added when
-                    supplied.
-                  </p>
-                  <p>
-                    Additional information can be presented here once approved content is available.
-                  </p>
-                  <b>
-                    View client details <ArrowUpRight size={18} />
-                  </b>
-                </div>
-              </div>
-            </Link>
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { buildBreadcrumbs } from "../lib/breadcrumbs";
-import { projects, services } from "../data/content";
+import { projects, serviceCategories, services } from "../data/content";
 
 describe("buildBreadcrumbs", () => {
+  it("keeps home and unknown paths safe", () => {
+    expect(buildBreadcrumbs("/")).toEqual([{ label: "Home" }]);
+    expect(buildBreadcrumbs("/unknown")).toEqual([{ label: "Home", href: "/" }]);
+    expect(buildBreadcrumbs("/services/unknown")).toEqual([
+      { label: "Home", href: "/" },
+      { label: "Services", href: "/services" },
+    ]);
+  });
+
+  it.each(serviceCategories)("uses the category label for $slug", ({ slug, title }) => {
+    expect(buildBreadcrumbs("/services/" + slug + "/")).toEqual([
+      { label: "Home", href: "/" },
+      { label: "Services", href: "/services" },
+      { label: title },
+    ]);
+  });
+
   it.each([
     ["/services", "Services"],
     ["/projects", "Projects"],
